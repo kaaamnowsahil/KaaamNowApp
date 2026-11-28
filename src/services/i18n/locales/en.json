@@ -161,7 +161,7 @@
     },
     "availability": {
       "title": "Availability",
-      "on": "LIVE",
+      "on": "Available",
       "off": "You’re offline",
       "goOnline": "Go live",
       "goOffline": "Go offline",
@@ -931,6 +931,10 @@
     "paying": "Paying…",
     "payDepositAmount": "Pay deposit {{amount}}",
     "viewDetails": "View"
+  },
+  "localityPosting": {
+    "blockedOne": "In your locality, a worker has to register first. Once a worker is available within {{km}} km, you can post a shift or Live Work.",
+    "blockedMany": "In your locality, workers have to register first. Once {{count}} workers are available within {{km}} km, you can post a shift or Live Work."
   },
   "businessShiftCreate": {
     "prompt": "When is the shift?",

@@ -18,6 +18,7 @@ import {
 import { useCouponSession } from '@/services/promos/useCouponSession';
 import { fromMinor } from '@/services/shifts/shiftMappers';
 import { shiftsApi, type ShiftCostEstimate } from '@/services/shifts/shiftsApi';
+import { useLocalityPostingGate } from '@/services/shifts/useLocalityPostingGate';
 import { useShiftAction } from '@/services/shifts/useShiftFlow';
 import { termsApi } from '@/services/terms/termsApi';
 import { useApiQuery } from '@/shared/hooks/useApiQuery';
@@ -55,6 +56,8 @@ export const BusinessShiftReviewPage: FC<
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const { draft } = route.params;
+  const postingGate = useLocalityPostingGate(draft.latitude, draft.longitude);
+  const postingBlocked = postingGate != null && !postingGate.allowed;
   const { busy, run } = useShiftAction();
   const [promoCode, setPromoCode] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
@@ -252,7 +255,37 @@ export const BusinessShiftReviewPage: FC<
         gap={14}
         testID="business-shift-review-page"
         actions={
-          <>
+          <View style={styles.actionBlock}>
+            <TermsCheckbox
+              checked={acceptTerms}
+              onToggle={() => {
+                setAcceptTerms(value => !value);
+                setTermsError('');
+              }}
+              label={t('businessShiftCreate.termsAgree')}
+              linkLabel={t('businessShiftCreate.termsLink')}
+              onReadTerms={() => navigation.navigate(ROUTES.terms)}
+              error={termsError}
+              testID="business-shift-terms"
+            />
+            {postingBlocked ? (
+              <Text style={[styles.actionError, { color: colors.text }]}>
+                {t(
+                  postingGate.required_workers === 1
+                    ? 'localityPosting.blockedOne'
+                    : 'localityPosting.blockedMany',
+                  {
+                    count: postingGate.required_workers,
+                    km: String(postingGate.radius_km),
+                  },
+                )}
+              </Text>
+            ) : null}
+            {postError ? (
+              <Text style={[styles.actionError, { color: colors.danger }]}>
+                {postError}
+              </Text>
+            ) : null}
             <PrimaryButton
               label={
                 estimates.data
@@ -260,7 +293,7 @@ export const BusinessShiftReviewPage: FC<
                   : t('businessShiftCreate.postShift')
               }
               onPress={() => post()}
-              disabled={busy || !estimates.data}
+              disabled={busy || !estimates.data || postingBlocked}
               testID="business-shift-post"
             />
             <SecondaryButton
@@ -269,7 +302,7 @@ export const BusinessShiftReviewPage: FC<
               disabled={busy}
               testID="business-shift-edit"
             />
-          </>
+          </View>
         }
       >
         <View style={styles.heading}>
@@ -289,15 +322,6 @@ export const BusinessShiftReviewPage: FC<
               .join(' · ')}
           </Text>
         </View>
-        {postError ? (
-          <Text
-            accessibilityLiveRegion="polite"
-            style={[styles.note, { color: colors.danger }]}
-          >
-            {postError}
-          </Text>
-        ) : null}
-
         {groups.map((group, index) => (
           <View key={`${group.date}-${index}`} style={styles.day}>
             <Text style={[styles.dayTitle, { color: colors.text }]}>
@@ -338,19 +362,6 @@ export const BusinessShiftReviewPage: FC<
 
         <CancellationPolicyCard
           onReadTerms={() => navigation.navigate(ROUTES.terms)}
-        />
-
-        <TermsCheckbox
-          checked={acceptTerms}
-          onToggle={() => {
-            setAcceptTerms(value => !value);
-            setTermsError('');
-          }}
-          label={t('businessShiftCreate.termsAgree')}
-          linkLabel={t('businessShiftCreate.termsLink')}
-          onReadTerms={() => navigation.navigate(ROUTES.terms)}
-          error={termsError}
-          testID="business-shift-terms"
         />
 
         <Text style={[styles.note, { color: colors.textSubtle }]}>
@@ -431,6 +442,8 @@ const CostRow: FC<{
 };
 
 const styles = StyleSheet.create({
+  actionBlock: { gap: 10 },
+  actionError: { fontFamily: FONTS.semiBold, fontSize: 13, lineHeight: 18 },
   heading: { gap: 5 },
   overline: {
     fontFamily: FONTS.semiBold,

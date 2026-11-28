@@ -493,6 +493,14 @@ export const shiftsApi = {
     apiRequest<{ is_available: boolean }>('PUT', '/me/location', { body }),
 
   // business
+  postingGate: (latitude: number, longitude: number) =>
+    apiRequest<{
+      allowed: boolean;
+      registered_workers: number;
+      required_workers: number;
+      radius_km: number;
+      message: string | null;
+    }>('GET', '/business/posting-gate', { query: { latitude, longitude } }),
   businessShifts: (query: { shift_type?: ApiShiftType; group?: BusinessShiftGroup }) =>
     apiRequest<ShiftPage>('GET', '/business/shifts', { query: { ...query, limit: 100 } }),
   estimate: (body: {

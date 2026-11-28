@@ -113,8 +113,10 @@ export const ShiftDetailsPage: FC<
     : undefined;
   const [agreed, setAgreed] = useState(false);
   const [agreeError, setAgreeError] = useState('');
+  const [actionError, setActionError] = useState('');
   const termsRecorded = useRef(false);
   function agreeAndAccept() {
+    setActionError('');
     if (!agreed) {
       setAgreeError(t('shiftDetails.agreeRequired'));
       return;
@@ -128,14 +130,13 @@ export const ShiftDetailsPage: FC<
     termsRecorded.current = true;
     termsApi.accept('worker').then(
       () => accept(),
-      termsError =>
-        Alert.alert(
-          shift.status === 'live'
-            ? SHIFT_DETAILS_STRINGS.ACCEPT_FAILED
-            : SHIFT_DETAILS_STRINGS.APPLY_FAILED,
-          errorMessage(termsError),
-        ),
+      termsFailure => setActionError(errorMessage(termsFailure)),
     );
+    return true;
+  };
+  const reportActionError = (error: unknown) => {
+    if (needsTerms(error)) return true;
+    setActionError(errorMessage(error));
     return true;
   };
 
@@ -167,7 +168,7 @@ export const ShiftDetailsPage: FC<
               assignmentStatus: result.assignment.status,
             }),
         SHIFT_DETAILS_STRINGS.ACCEPT_FAILED,
-        needsTerms,
+        reportActionError,
       )
       : action.run(
         async () => shiftsApi.apply(shift.id, (await getDevicePosition(5000)) ?? undefined),
@@ -180,7 +181,7 @@ export const ShiftDetailsPage: FC<
             assignmentStatus: 'confirmed',
           }),
         SHIFT_DETAILS_STRINGS.APPLY_FAILED,
-        needsTerms,
+        reportActionError,
       );
 
   const messageBusiness = () =>
@@ -363,12 +364,38 @@ export const ShiftDetailsPage: FC<
         actions={
           <>
             {primary?.label ? (
-              <PrimaryButton
-                label={primary.label}
-                disabled={primary.isDisabled || action.busy}
-                onPress={primary.onPress}
-                testID="shift-details-primary"
-              />
+              <View style={styles.actionBlock}>
+                {primary.onPress === agreeAndAccept ? (
+                  <TermsCheckbox
+                    checked={agreed}
+                    onToggle={() => {
+                      setAgreed(value => !value);
+                      setAgreeError('');
+                      setActionError('');
+                    }}
+                    label={
+                      shift.status === 'live'
+                        ? t('shiftDetails.agreeLive')
+                        : t('shiftDetails.agreeScheduled')
+                    }
+                    linkLabel={WORKER_CANCELLATION_STRINGS.BOOK_SHEET_READ}
+                    onReadTerms={() => navigation.navigate(ROUTES.terms)}
+                    error={agreeError}
+                    testID="shift-details-agree"
+                  />
+                ) : null}
+                {actionError ? (
+                  <Text style={[styles.actionError, { color: colors.danger }]}>
+                    {actionError}
+                  </Text>
+                ) : null}
+                <PrimaryButton
+                  label={primary.label}
+                  disabled={primary.isDisabled || action.busy}
+                  onPress={primary.onPress}
+                  testID="shift-details-primary"
+                />
+              </View>
             ) : null}
             {isBooked ? (
               <SecondaryButton
@@ -542,24 +569,6 @@ export const ShiftDetailsPage: FC<
         ) : (
           <WorkerCancellationPolicyCard onReadTerms={() => navigation.navigate(ROUTES.terms)} />
         )}
-        {primary?.onPress === agreeAndAccept ? (
-          <TermsCheckbox
-            checked={agreed}
-            onToggle={() => {
-              setAgreed(value => !value);
-              setAgreeError('');
-            }}
-            label={
-              shift.status === 'live'
-                ? t('shiftDetails.agreeLive')
-                : t('shiftDetails.agreeScheduled')
-            }
-            linkLabel={WORKER_CANCELLATION_STRINGS.BOOK_SHEET_READ}
-            onReadTerms={() => navigation.navigate(ROUTES.terms)}
-            error={agreeError}
-            testID="shift-details-agree"
-          />
-        ) : null}
         {isBooked && shift.assignmentId ? (
           <TextButton
             label={SHIFT_DETAILS_STRINGS.WITHDRAW}
@@ -595,6 +604,8 @@ export const ShiftDetailsPage: FC<
 };
 
 const styles = StyleSheet.create({
+  actionBlock: { gap: 10 },
+  actionError: { fontFamily: FONTS.semiBold, fontSize: 13, lineHeight: 18 },
   cards: { gap: 10 },
   nextSteps: { borderWidth: 1, borderRadius: 14, padding: 14, gap: 10 },
   nextTitle: { fontFamily: FONTS.semiBold, fontSize: 14, lineHeight: 20 },

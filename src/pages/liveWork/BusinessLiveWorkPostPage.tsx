@@ -28,6 +28,7 @@ import {
   quoteRequest,
 } from '@/services/liveWork/livePrice';
 import { liveWorkApi } from '@/services/liveWork/liveWorkApi';
+import { useLocalityPostingGate } from '@/services/shifts/useLocalityPostingGate';
 import {
   formatMinutes,
   formatRupees,
@@ -95,6 +96,16 @@ export const BusinessLiveWorkPostPage: FC<
   const [form, setForm] = useState<LiveWorkForm>(() =>
     repost ? repostForm(repost) : EMPTY_FORM,
   );
+  const postingGate = useLocalityPostingGate(form.latitude, form.longitude);
+  const postingBlocked = postingGate != null && !postingGate.allowed;
+  const postingNotice = postingBlocked
+    ? t(
+        postingGate.required_workers === 1
+          ? 'localityPosting.blockedOne'
+          : 'localityPosting.blockedMany',
+        { count: postingGate.required_workers, km: String(postingGate.radius_km) },
+      )
+    : '';
   const [durationHours, setDurationHours] = useState(() =>
     String((repost ? repostForm(repost) : EMPTY_FORM).durationMinutes / 60),
   );
@@ -376,11 +387,24 @@ export const BusinessLiveWorkPostPage: FC<
         busy={busy}
         testID="business-live-work-review"
         actions={
-          <>
+          <View style={styles.actionBlock}>
+            <TermsCheckbox
+              checked={acceptTerms}
+              onToggle={() => {
+                setAcceptTerms(value => !value);
+                setErrors({});
+              }}
+              label={S.terms}
+              linkLabel={S.termsLink}
+              onReadTerms={() => navigation.navigate(ROUTES.terms)}
+              error={errors.terms}
+              testID="business-live-work-terms"
+            />
+            {postingNotice ? <LiveText tone="danger">{postingNotice}</LiveText> : null}
             <PrimaryButton
               label={S.postAndPay(formatRupees(bookingTotal(quote)))}
               onPress={() => postAndPay()}
-              disabled={busy}
+              disabled={busy || postingBlocked}
               testID="business-live-work-post"
             />
             <SecondaryButton
@@ -388,7 +412,7 @@ export const BusinessLiveWorkPostPage: FC<
               onPress={() => setQuote(null)}
               disabled={busy}
             />
-          </>
+          </View>
         }
       >
         <LiveCard testID="business-live-work-summary">
@@ -414,18 +438,6 @@ export const BusinessLiveWorkPostPage: FC<
           isTask={quote.pricing_mode === 'task'}
           onReadTerms={() => navigation.navigate(ROUTES.terms)}
         />
-        <TermsCheckbox
-          checked={acceptTerms}
-          onToggle={() => {
-            setAcceptTerms(value => !value);
-            setErrors({});
-          }}
-          label={S.terms}
-          linkLabel={S.termsLink}
-          onReadTerms={() => navigation.navigate(ROUTES.terms)}
-          error={errors.terms}
-          testID="business-live-work-terms"
-        />
       </FormScreen>
     );
   }
@@ -442,7 +454,7 @@ export const BusinessLiveWorkPostPage: FC<
         <PrimaryButton
           label={S.continue}
           onPress={() => review()}
-          disabled={busy || locating}
+          disabled={busy || locating || postingBlocked}
           testID="business-live-work-review-price"
         />
       }
@@ -494,6 +506,11 @@ export const BusinessLiveWorkPostPage: FC<
         onMapPick={pinOnMap}
         error={errors.address || locationNote || undefined}
       />
+      {postingNotice ? (
+        <LiveText tone="danger" testID="business-live-work-locality">
+          {postingNotice}
+        </LiveText>
+      ) : null}
       <LiveText tone="muted" testID="business-live-work-available">
         {availabilityText}
       </LiveText>
@@ -583,5 +600,6 @@ export const BusinessLiveWorkPostPage: FC<
 
 const styles = StyleSheet.create({
   stack: { gap: 6 },
+  actionBlock: { gap: 10 },
   multiline: { minHeight: 64, paddingTop: 10 },
 });

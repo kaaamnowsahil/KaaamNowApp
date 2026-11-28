@@ -1,10 +1,12 @@
-import type { FC } from 'react';
+import { useEffect, useRef, type FC } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import InfoIcon from '@/assets/icons/info.svg';
+import BellIcon from '@/assets/figma/bell.svg';
 import { FONTS } from '@/constants/fonts';
-import { tr } from '@/services/i18n/tr';
 import { useTheme } from '@/theme/ThemeProvider';
+
+const VISIBLE_MS = 5000;
 
 type Props = {
   title: string;
@@ -13,7 +15,7 @@ type Props = {
   onView: () => void;
 };
 
-/** Branded replacement for the platform alert shown for foreground pushes. */
+/** Toast for a push that arrives while the app is open. Tap opens it. */
 export const ForegroundPushDialog: FC<Props> = ({
   title,
   body,
@@ -21,6 +23,14 @@ export const ForegroundPushDialog: FC<Props> = ({
   onView,
 }) => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    const timer = setTimeout(() => closeRef.current(), VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [title, body]);
 
   return (
     <Modal
@@ -30,115 +40,70 @@ export const ForegroundPushDialog: FC<Props> = ({
       transparent
       visible
     >
-      <View style={[styles.backdrop, { backgroundColor: colors.backdrop }]}>
+      <View pointerEvents="box-none" style={styles.layer}>
         <Pressable
-          accessibilityLabel={tr('common.close')}
-          onPress={onClose}
-          style={StyleSheet.absoluteFill}
-        />
-        <View
-          accessibilityViewIsModal
+          accessibilityRole="button"
+          onPress={onView}
           style={[
-            styles.card,
+            styles.toast,
             {
+              marginTop: insets.top + 12,
               backgroundColor: colors.surface,
               borderColor: colors.border,
+              borderLeftColor: colors.primary,
             },
           ]}
-          testID="foreground-push-dialog"
+          testID="foreground-push-toast"
         >
-          <View style={styles.heading}>
-            <View
-              style={[styles.iconWrap, { backgroundColor: colors.primarySoft }]}
-            >
-              <InfoIcon width={22} height={22} color={colors.primary} />
-            </View>
-            <Text
-              accessibilityRole="header"
-              style={[styles.title, { color: colors.text }]}
-            >
+          <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>
+            <BellIcon width={18} height={18} color={colors.primary} />
+          </View>
+          <View style={styles.copy}>
+            <Text numberOfLines={2} style={[styles.title, { color: colors.text }]}>
               {title}
             </Text>
             {body ? (
-              <Text style={[styles.body, { color: colors.textMuted }]}>
+              <Text numberOfLines={2} style={[styles.body, { color: colors.textMuted }]}>
                 {body}
               </Text>
             ) : null}
           </View>
-          <View style={styles.actions}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={onClose}
-              style={({ pressed }) => [
-                styles.action,
-                styles.secondary,
-                { borderColor: colors.border },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={[styles.actionText, { color: colors.textMuted }]}>
-                {tr('common.close')}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={onView}
-              style={({ pressed }) => [
-                styles.action,
-                styles.primary,
-                { backgroundColor: colors.primary },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={[styles.actionText, { color: colors.onPrimary }]}>
-                {tr('common.view')}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
+        </Pressable>
       </View>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
-  backdrop: {
+  layer: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
   },
-  card: {
-    width: '100%',
+  toast: {
+    width: '92%',
     maxWidth: 420,
-    borderWidth: 1,
-    borderRadius: 22,
-    padding: 22,
-    gap: 22,
-    elevation: 12,
-  },
-  heading: { gap: 10 },
-  iconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: { fontFamily: FONTS.bold, fontSize: 19, lineHeight: 26 },
-  body: { fontFamily: FONTS.regular, fontSize: 15, lineHeight: 22 },
-  actions: { flexDirection: 'row', gap: 10 },
-  action: {
-    flex: 1,
-    minHeight: 46,
+    gap: 12,
     borderWidth: 1,
+    borderLeftWidth: 4,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    elevation: 8,
+    shadowColor: '#0B1020',
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+  },
+  icon: {
+    width: 36,
+    height: 36,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 12,
   },
-  secondary: { backgroundColor: 'transparent' },
-  primary: { borderColor: 'transparent' },
-  actionText: { fontFamily: FONTS.semiBold, fontSize: 14 },
-  pressed: { opacity: 0.7 },
+  copy: { flex: 1, gap: 2 },
+  title: { fontFamily: FONTS.semiBold, fontSize: 14, lineHeight: 20 },
+  body: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18 },
 });

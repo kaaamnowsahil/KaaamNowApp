@@ -34,15 +34,14 @@ export const AvailabilityCard: FC<AvailabilityCardProps> = ({
       <View style={styles.row}>
         <View style={styles.copy}>
           <Text style={[styles.title, { color: colors.text }]}>{strings.TITLE}</Text>
-          <Text
-            accessibilityLiveRegion="polite"
-            style={[
-              styles.status,
-              { color: isAvailable ? colors.success : colors.textMuted },
-            ]}
-          >
-            {isAvailable ? strings.ON : strings.OFF}
-          </Text>
+          {isAvailable ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[styles.status, { color: colors.success }]}
+            >
+              {strings.ON}
+            </Text>
+          ) : null}
         </View>
         <Pressable
           accessibilityRole="switch"

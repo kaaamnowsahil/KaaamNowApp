@@ -10,7 +10,7 @@ import android.os.PowerManager
 
 /**
  * Plays a bundled spoken ringtone on the alarm stream, at full alarm volume.
- * Each file is two rings; playback runs 1.5× so the worker or business hears three,
+ * Each file is two rings; playback runs once so the worker or business hears two,
  * matching the web. Safe to call when the activity is gone.
  */
 object RingPlayback {
@@ -21,7 +21,7 @@ object RingPlayback {
   private var savedAlarmVolume: Int? = null
 
   private const val FILE_RINGS = 2
-  private const val RINGS = 3
+  private const val RINGS = 2
 
   fun play(context: Context, name: String, onDone: () -> Unit = {}) {
     if (!soundName.matches(name)) {
