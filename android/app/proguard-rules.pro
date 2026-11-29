@@ -10,6 +10,10 @@
     public void onPayment*(...);
 }
 
+# Crashlytics needs line numbers to show where a native crash happened.
+-keepattributes SourceFile,LineNumberTable
+-keep public class * extends java.lang.Exception
+
 # React Native Firebase loads these entry points from the native module registry.
 -keep class io.invertase.firebase.** { *; }
 -dontwarn io.invertase.firebase.**
