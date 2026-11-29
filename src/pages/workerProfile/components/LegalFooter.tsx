@@ -15,7 +15,7 @@ export const LegalFooter: FC = () => {
   return (
     <View style={styles.block} testID="profile-legal">
       <Text style={[styles.text, { color: colors.textSubtle }]}>
-        © {new Date().getFullYear()} {BRAND.COMPANY_LEGAL_NAME}
+        © {new Date().getFullYear()} {BRAND.COMPANY_LEGAL_NAME} (LLPIN {BRAND.COMPANY_LLPIN})
       </Text>
       {appVersion ? (
         <Text style={[styles.text, { color: colors.textSubtle }]}>
