@@ -16,3 +16,11 @@ const files = [
 for (const [from, to] of files) {
   copyFileSync(join(root, from), join(dest, to));
 }
+
+const geolocation = join(
+  root,
+  'node_modules/@react-native-community/geolocation/android/src/main/java/com/reactnativecommunity/geolocation/PlayServicesLocationManager.java',
+);
+if (existsSync(geolocation)) {
+  copyFileSync(join(root, 'patches/geolocation/PlayServicesLocationManager.java'), geolocation);
+}
