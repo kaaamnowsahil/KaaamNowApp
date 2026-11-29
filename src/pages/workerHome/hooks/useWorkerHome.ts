@@ -84,8 +84,8 @@ export const useWorkerHome = () => {
   const profile = useApiQuery(() => meApi.profile(), []);
   const businessTypes = useApiQuery(() => meApi.businessTypes(), []);
   const worker = profile.data?.worker;
-  const isAvailable = availability ?? worker?.is_available ?? false;
-  const heartbeat = useLocationHeartbeat(isAvailable, () => setAvailability(false));
+  const isAvailable = availability ?? worker?.is_available ?? true;
+  const heartbeat = useLocationHeartbeat(true, () => undefined);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(query.trim()), 400);

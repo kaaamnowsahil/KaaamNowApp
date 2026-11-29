@@ -22,7 +22,6 @@ import { WorkerAccountHoldBanner } from './components/WorkerAccountHoldBanner';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import {
-  AvailabilityCard,
   FilterSheet,
   LocationButton,
   LocationPromptSheet,
@@ -51,13 +50,6 @@ export const WorkerHomePage: FC = () => {
       }
     />,
     <WorkerAccountHoldBanner key="account-hold" />,
-    <AvailabilityCard
-      key="availability"
-      isAvailable={home.isAvailable}
-      isPending={home.availabilityPending}
-      error={home.availabilityError}
-      onToggle={home.toggleAvailability}
-    />,
     <WorkerLiveWorkEntry key="live-work" />,
     <LocationButton
       key="location"
