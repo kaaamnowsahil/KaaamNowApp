@@ -34,14 +34,6 @@ export const AvailabilityCard: FC<AvailabilityCardProps> = ({
       <View style={styles.row}>
         <View style={styles.copy}>
           <Text style={[styles.title, { color: colors.text }]}>{strings.TITLE}</Text>
-          {isAvailable ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              style={[styles.status, { color: colors.success }]}
-            >
-              {strings.ON}
-            </Text>
-          ) : null}
         </View>
         <Pressable
           accessibilityRole="switch"
@@ -96,7 +88,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   copy: { flex: 1, gap: 4 },
   title: { fontFamily: FONTS.bold, fontSize: 15, lineHeight: 20 },
-  status: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18 },
   error: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18 },
   track: {
     width: 56,
