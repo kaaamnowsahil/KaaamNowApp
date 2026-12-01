@@ -7,7 +7,7 @@ module.exports = {
     '@babel/plugin-transform-export-namespace-from',
     [
       'transform-inline-environment-variables',
-      { include: ['GOOGLE_MAPS_API_KEY', 'API_BASE_URL'] },
+      { include: ['GOOGLE_MAPS_API_KEY', 'API_BASE_URL', 'API_DATA_ENCRYPT', 'API_SECRET_KEY'] },
     ],
     [
       'module-resolver',

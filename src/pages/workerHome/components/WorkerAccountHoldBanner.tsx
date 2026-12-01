@@ -12,6 +12,7 @@ import {
 
 import { BRAND } from '@/constants/brand';
 import { FONTS } from '@/constants/fonts';
+import { ApiError } from '@/services/api/apiClient';
 import { meApi, type MyWorkerProfile } from '@/services/api/meApi';
 import { useTheme } from '@/theme/ThemeProvider';
 import { whatsappUrl } from '@/utils/links';
@@ -26,9 +27,10 @@ export const WorkerAccountHoldBanner: FC = () => {
     meApi
       .profile()
       .then(profile => setWorker(profile.worker ?? null))
-      .catch((error: unknown) =>
-        console.error('Could not refresh the profile.', error),
-      );
+      .catch((error: unknown) => {
+        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) return;
+        console.error('Could not refresh the profile.', error);
+      });
   }, []);
 
   useEffect(() => {

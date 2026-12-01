@@ -28,6 +28,7 @@ const hasAndroidPermission = async (): Promise<boolean> => {
 const requestFix = (
   enableHighAccuracy: boolean,
   timeoutMs: number,
+  maximumAge: number,
 ): Promise<DevicePosition | null> =>
   new Promise(resolve => {
     const watchdog = setTimeout(() => resolve(null), timeoutMs + 2000);
@@ -43,7 +44,7 @@ const requestFix = (
         clearTimeout(watchdog);
         resolve(null);
       },
-      { enableHighAccuracy, timeout: timeoutMs, maximumAge: 60000 },
+      { enableHighAccuracy, timeout: timeoutMs, maximumAge },
     );
   });
 
@@ -53,15 +54,17 @@ const requestFix = (
  */
 export const getDevicePosition = async (
   timeoutMs = 12000,
+  fresh = false,
 ): Promise<DevicePosition | null> => {
   try {
     if (Platform.OS === 'android' && !(await hasAndroidPermission())) return null;
   } catch {
     return null;
   }
+  const maximumAge = fresh ? 0 : 60_000;
   const quickMs = Math.min(5000, Math.round(timeoutMs / 2));
   return (
-    (await requestFix(false, quickMs)) ??
-    (await requestFix(true, Math.max(timeoutMs - quickMs, 3000)))
+    (await requestFix(false, quickMs, maximumAge)) ??
+    (await requestFix(true, Math.max(timeoutMs - quickMs, 3000), maximumAge))
   );
 };

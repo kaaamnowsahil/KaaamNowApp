@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 
+import { encryptBody, encryptedHeaders, readApiJson } from '@/services/api/payloadCrypto';
 import { tr } from '@/services/i18n/tr';
 
 import type { AuthTokens } from './useAuthStore';
@@ -55,19 +56,19 @@ async function post<T>(
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method: 'POST',
-      headers: {
+      headers: encryptedHeaders({
         Accept: 'application/json',
         'Content-Type': 'application/json',
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      },
-      body: JSON.stringify(body),
+      }),
+      body: encryptBody(body),
     });
   } catch {
     throw new AuthApiError(tr('errors.unreachable'), 'network_error', 0);
   }
 
   if (response.status === 204) return undefined as T;
-  const payload = (await response.json().catch(() => ({}))) as {
+  const payload = ((await readApiJson(response)) ?? {}) as {
     code?: string;
     message?: string;
   };

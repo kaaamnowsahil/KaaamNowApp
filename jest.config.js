@@ -22,6 +22,9 @@ const perFile = { statements: 95, branches: 95, functions: 95, lines: 95 };
 module.exports = {
   preset: '@react-native/jest-preset',
   setupFiles: ['<rootDir>/jest.setup.js'],
+  transformIgnorePatterns: [
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@noble)/)',
+  ],
   collectCoverageFrom: critical,
   coverageReporters: ['text', 'json-summary'],
   coverageThreshold: Object.fromEntries(

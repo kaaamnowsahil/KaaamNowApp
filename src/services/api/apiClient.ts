@@ -2,6 +2,8 @@ import { apiBaseUrl, refreshAuthTokens } from '@/services/auth/authApi';
 import { useAuthStore } from '@/services/auth/useAuthStore';
 import { tr } from '@/services/i18n/tr';
 
+import { encryptBody, encryptedHeaders, readApiJson } from './payloadCrypto';
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -76,15 +78,14 @@ const send = async (
     return await fetch(url, {
       method,
       signal: controller.signal,
-      headers: {
+      headers: encryptedHeaders({
         Accept: 'application/json',
         ...(body === undefined || isForm
           ? {}
           : { 'Content-Type': 'application/json' }),
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      },
-      body:
-        body === undefined ? undefined : isForm ? body : JSON.stringify(body),
+      }),
+      body: body === undefined ? undefined : isForm ? body : encryptBody(body),
     });
   } catch {
     throw new ApiError(tr('errors.unreachable'), 'network_error', 0);
@@ -112,7 +113,7 @@ export async function apiRequest<T>(
   }
 
   if (response.status === 204) return undefined as T;
-  const payload = (await response.json().catch(() => ({}))) as {
+  const payload = ((await readApiJson(response)) ?? {}) as {
     code?: string;
     message?: string;
     detail?: unknown;

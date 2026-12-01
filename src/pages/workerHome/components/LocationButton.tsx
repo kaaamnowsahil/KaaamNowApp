@@ -32,9 +32,9 @@ export const LocationButton: FC<{
       <MapPinIcon width={18} height={18} color={colors.primary} />
       <Text
         accessibilityLiveRegion="polite"
-        style={[styles.text, { color: error ? colors.danger : colors.textMuted }]}
+        style={[styles.text, { color: !label && error ? colors.danger : colors.textMuted }]}
       >
-        {error || (isLoading ? t('common.loading') : label)}
+        {label || error || (isLoading ? t('common.loading') : '')}
       </Text>
       <View style={styles.refresh}>
         <RefreshIcon width={18} height={18} color={colors.textMuted} />

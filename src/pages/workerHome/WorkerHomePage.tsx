@@ -2,6 +2,8 @@ import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import BadgeAlertIcon from '@/assets/figma/badge-alert.svg';
+import BadgeCheckIcon from '@/assets/figma/badge-check.svg';
 import CalendarDaysIcon from '@/assets/figma/calendar-days.svg';
 import SearchIcon from '@/assets/figma/search.svg';
 import SlidersIcon from '@/assets/figma/sliders-horizontal.svg';
@@ -11,13 +13,14 @@ import {
   EmptyState,
   OutlineButton,
   PrimaryButton,
-  ScreenIntro,
   SegmentedControl,
 } from '@/components/ui';
 import { ShiftCard } from '@/components/shift';
 import { FONTS } from '@/constants/fonts';
 import { TabScreen } from '@/layout/TabScreen';
 import { WorkerLiveWorkEntry } from '@/pages/liveWork/components/WorkerLiveWorkEntry';
+import { PromoBanners } from '@/components/PromoBanners';
+import { ProfileRejectionBanner } from '@/components/ProfileRejectionBanner';
 import { WorkerAccountHoldBanner } from './components/WorkerAccountHoldBanner';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -41,16 +44,28 @@ export const WorkerHomePage: FC = () => {
   const emptyState = WORKER_HOME_STRINGS.EMPTY_STATE[home.status];
 
   const blocks = [
-    <ScreenIntro
-      key="intro"
-      title={
-        home.firstName
+    <View key="intro" style={styles.greetingRow}>
+      <Text accessibilityRole="header" style={[styles.greeting, { color: colors.text }]}>
+        {home.firstName
           ? t('workerHome.greeting', { name: home.firstName })
-          : WORKER_HOME_STRINGS.GREETING_FALLBACK
-      }
-    />,
-    <WorkerAccountHoldBanner key="account-hold" />,
-    <WorkerLiveWorkEntry key="live-work" />,
+          : WORKER_HOME_STRINGS.GREETING_FALLBACK}
+      </Text>
+      {home.verificationStatus === 'verified' ? (
+        <BadgeCheckIcon
+          accessibilityLabel={t('workerHome.approved')}
+          width={22}
+          height={22}
+          color={colors.success}
+        />
+      ) : home.verificationStatus === 'pending' ? (
+        <BadgeAlertIcon
+          accessibilityLabel={t('workerHome.waiting')}
+          width={22}
+          height={22}
+          color={colors.warning}
+        />
+      ) : null}
+    </View>,
     <LocationButton
       key="location"
       label={home.locationLabel}
@@ -105,12 +120,16 @@ export const WorkerHomePage: FC = () => {
         ) : null}
       </Pressable>
     </View>,
+    <ProfileRejectionBanner key="rejection" role="worker" />,
+    <WorkerAccountHoldBanner key="account-hold" />,
+    <WorkerLiveWorkEntry key="live-work" />,
     <SegmentedControl
       key="segments"
       segments={WORKER_HOME_STRINGS.SEGMENTS}
       value={home.status}
       onChange={home.setStatus}
     />,
+    <PromoBanners key="promo" audience="worker" />,
     ...(home.error && !home.nearby.length
       ? [
           <EmptyState
@@ -211,6 +230,8 @@ export const WorkerHomePage: FC = () => {
 };
 
 const styles = StyleSheet.create({
+  greetingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  greeting: { flexShrink: 1, fontFamily: FONTS.bold, fontSize: 25, lineHeight: 35 },
   searchRow: { flexDirection: 'row', gap: 10 },
   search: {
     flex: 1,

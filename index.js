@@ -2,15 +2,23 @@
  * @format
  */
 
-import { getCrashlytics, setCrashlyticsCollectionEnabled } from '@react-native-firebase/crashlytics';
-import { getMessaging, setBackgroundMessageHandler } from '@react-native-firebase/messaging';
 import { AppRegistry } from 'react-native';
 import { App } from './src/App';
 import { name as appName } from './app.json';
 
-setCrashlyticsCollectionEnabled(getCrashlytics(), true);
+try {
+  const { getCrashlytics, setCrashlyticsCollectionEnabled } = require('@react-native-firebase/crashlytics');
+  setCrashlyticsCollectionEnabled(getCrashlytics(), true);
+} catch (error) {
+  console.warn('Crashlytics is not in this build.', error);
+}
 
-// Notification pushes are shown by the OS; taps are handled in usePushNotifications.
-setBackgroundMessageHandler(getMessaging(), async () => {});
+try {
+  const { getMessaging, setBackgroundMessageHandler } = require('@react-native-firebase/messaging');
+  // Notification pushes are shown by the OS; taps are handled in usePushNotifications.
+  setBackgroundMessageHandler(getMessaging(), async () => {});
+} catch (error) {
+  console.warn('Push messaging is not in this build.', error);
+}
 
 AppRegistry.registerComponent(appName, () => App);

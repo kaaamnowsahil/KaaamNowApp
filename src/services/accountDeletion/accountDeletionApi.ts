@@ -1,5 +1,6 @@
 import * as Keychain from 'react-native-keychain';
 
+import { encryptedHeaders, readApiJson } from '@/services/api/payloadCrypto';
 import { apiBaseUrl } from '@/services/auth/authApi';
 import { tr } from '@/services/i18n/tr';
 import type { DeletionRequest } from '@/types';
@@ -23,17 +24,17 @@ async function request<T>(
   try {
     response = await fetch(`${apiBaseUrl}${path}`, {
       method,
-      headers: {
+      headers: encryptedHeaders({
         Accept: 'application/json',
         Authorization: `Bearer ${accessToken}`,
-      },
+      }),
     });
   } catch {
     throw new AccountDeletionApiError(tr('errors.unreachable'), 0);
   }
 
   if (!response.ok) {
-    const payload = (await response.json().catch(() => ({}))) as {
+    const payload = ((await readApiJson(response)) ?? {}) as {
       message?: string;
     };
     throw new AccountDeletionApiError(
@@ -43,7 +44,7 @@ async function request<T>(
   }
 
   if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  return (await readApiJson(response)) as T;
 }
 
 export const getCurrentDeletionRequest = (accessToken: string) =>

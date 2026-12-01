@@ -59,7 +59,7 @@ export const useCurrentAddress = (
           }
         },
         () => finish(t('workerSignup.locationError')),
-        { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 },
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 0 },
       );
 
     try {

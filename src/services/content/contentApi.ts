@@ -1,3 +1,4 @@
+import { encryptedHeaders, readApiJson } from '@/services/api/payloadCrypto';
 import { apiBaseUrl } from '@/services/auth/authApi';
 import type { UserRole } from '@/services/onboarding/useOnboardingStore';
 
@@ -39,11 +40,11 @@ async function getContent<T>(path: string, role: UserRole | null): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   const response = await fetch(`${apiBaseUrl}${path}${query}`, {
-    headers: { Accept: 'application/json' },
+    headers: encryptedHeaders({ Accept: 'application/json' }),
     signal: controller.signal,
   }).finally(() => clearTimeout(timer));
   if (!response.ok) throw new ContentRequestError(response.status);
-  return (await response.json()) as T;
+  return (await readApiJson(response)) as T;
 }
 
 export const fetchFaqs = (role: UserRole | null) =>

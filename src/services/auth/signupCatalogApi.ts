@@ -1,3 +1,4 @@
+import { encryptedHeaders, readApiJson } from '@/services/api/payloadCrypto';
 import { tr } from '@/services/i18n/tr';
 import i18n from '@/services/i18n/i18n';
 
@@ -27,7 +28,7 @@ async function loadOptions(path: string): Promise<SignupOption[]> {
   let response: Response;
   try {
     response = await fetch(`${apiBaseUrl}${path}`, {
-      headers: { Accept: 'application/json' },
+      headers: encryptedHeaders({ Accept: 'application/json' }),
     });
   } catch {
     throw new AuthApiError(
@@ -43,7 +44,7 @@ async function loadOptions(path: string): Promise<SignupOption[]> {
       response.status,
     );
   }
-  const items = (await response.json()) as LookupItem[];
+  const items = (await readApiJson(response)) as LookupItem[];
   return items
     .filter(item => item.is_active)
     .sort((a, b) => a.sort_order - b.sort_order)

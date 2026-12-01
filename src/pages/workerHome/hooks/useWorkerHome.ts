@@ -73,6 +73,7 @@ export const useWorkerHome = () => {
   const [position, setPosition] = useState<DevicePosition | null>(null);
   const [positionResolved, setPositionResolved] = useState(false);
   const [currentLabel, setCurrentLabel] = useState('');
+  const [refreshedLabel, setRefreshedLabel] = useState('');
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState('');
   const isMounted = useRef(true);
@@ -92,16 +93,25 @@ export const useWorkerHome = () => {
     return () => clearTimeout(timer);
   }, [query]);
 
-  const locate = useCallback(async () => {
+  const savedLabelRef = useRef('');
+
+  const locate = useCallback(async (updateLabel = false) => {
     setIsLocating(true);
     setLocationError('');
-    const next = await getDevicePosition();
+    const next = await getDevicePosition(12000, updateLabel);
     if (!isMounted.current) return;
     if (next) {
       setPosition(next);
-      const label = await reverseGeocode(next).catch(() => null);
-      if (isMounted.current) setCurrentLabel(label ?? '');
-    } else {
+      if (updateLabel || !savedLabelRef.current) {
+        const label = await reverseGeocode(next).catch(() => null);
+        if (!isMounted.current) return;
+        if (updateLabel) {
+          if (label) setRefreshedLabel(label);
+        } else if (!savedLabelRef.current && label) {
+          setCurrentLabel(label);
+        }
+      }
+    } else if (updateLabel || !savedLabelRef.current) {
       setLocationError(WORKER_HOME_STRINGS.AVAILABILITY.LOCATION_DENIED);
     }
     if (isMounted.current) {
@@ -162,6 +172,7 @@ export const useWorkerHome = () => {
   });
 
   const savedLabel = worker?.address_text || worker?.locality || '';
+  savedLabelRef.current = savedLabel;
 
   const [extra, setExtra] = useState<{ shifts: Shift[]; hasMore: boolean } | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -237,7 +248,9 @@ export const useWorkerHome = () => {
       if (verification !== 'verified') {
         setAvailabilityError(
           verification === 'rejected'
-            ? WORKER_HOME_STRINGS.AVAILABILITY.VERIFICATION_REJECTED
+            ? [WORKER_HOME_STRINGS.AVAILABILITY.VERIFICATION_REJECTED, me?.verification_note]
+                .filter(Boolean)
+                .join(' ')
             : WORKER_HOME_STRINGS.AVAILABILITY.VERIFICATION_PENDING,
         );
         return;
@@ -270,6 +283,7 @@ export const useWorkerHome = () => {
     error: feed.error,
     retry: feed.reload,
     firstName: firstName(worker?.full_name),
+    verificationStatus: worker?.verification_status ?? null,
     isAvailable,
     availabilityPending,
     availabilityError:
@@ -288,11 +302,11 @@ export const useWorkerHome = () => {
     },
     openShift,
     openNotifications: navigateToNotifications,
-    locationLabel: (position ? currentLabel : '') || savedLabel,
+    locationLabel: refreshedLabel || savedLabel || currentLabel,
     isLocating,
     locationError,
     refreshLocation: () => {
-      locate().catch(() => undefined);
+      locate(true).catch(() => undefined);
     },
     businessTypes: businessTypes.data ?? [],
     status,

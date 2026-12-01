@@ -43,12 +43,28 @@ export const BusinessOverview: FC<BusinessOverviewProps> = ({
     const { t } = useTranslation();
     const { colors } = useTheme();
 
+    const badge = isVerified ? (
+        <BadgeCheckIcon
+            accessibilityLabel={t('workerHome.approved')}
+            width={22}
+            height={22}
+            color={colors.success}
+        />
+    ) : (
+        <BadgeAlertIcon
+            accessibilityLabel={t('workerHome.waiting')}
+            width={22}
+            height={22}
+            color={colors.warning}
+        />
+    );
+
     return (
-        <View style={styles.root}>
-            <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>
-                {t('businessDashboard.heading')}
+        <View style={styles.greetingRow}>
+            <Text accessibilityRole="header" style={[styles.greeting, { color: colors.text }]}>
+                {t('workerHome.greeting', { name: businessName })}
             </Text>
-            <BusinessIdentity businessName={businessName} isVerified={isVerified} />
+            {badge}
         </View>
     );
 };
@@ -94,8 +110,8 @@ export const BusinessMetrics: FC<BusinessMetricsProps> = ({
 };
 
 const styles = StyleSheet.create({
-    root: { gap: 4 },
-    heading: { fontFamily: FONTS.bold, fontSize: 20, lineHeight: 28 },
+    greetingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    greeting: { flexShrink: 1, fontFamily: FONTS.bold, fontSize: 25, lineHeight: 35 },
     identity: {
         flexDirection: 'row',
         alignItems: 'center',

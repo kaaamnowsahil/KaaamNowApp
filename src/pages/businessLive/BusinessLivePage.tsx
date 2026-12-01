@@ -1,4 +1,4 @@
-import { useState, type FC } from 'react';
+import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import CalendarDaysIcon from '@/assets/figma/calendar-days.svg';
@@ -10,6 +10,8 @@ import {
   SectionHeading,
   SegmentedControl,
 } from '@/components/ui';
+import { ProfileRejectionBanner } from '@/components/ProfileRejectionBanner';
+import { PromoBanners } from '@/components/PromoBanners';
 import { TabScreen } from '@/layout/TabScreen';
 import {
   BusinessOwnedShiftCard,
@@ -28,16 +30,17 @@ export const BusinessLivePage: FC = () => {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const dashboard = useBusinessLive();
-  const [isLocating, setIsLocating] = useState(false);
   const isLive = dashboard.view === 'live';
 
   const blocks = [
+    <ProfileRejectionBanner key="rejection" role="business" />,
     <BusinessOverview
       key="overview"
       businessName={dashboard.businessName}
       isVerified={dashboard.isVerified}
     />,
-    <BusinessLocation key="location" onLocatingChange={setIsLocating} />,
+    <BusinessLocation key="location" savedAddress={dashboard.location} />,
+    <PromoBanners key="promo" audience="business" />,
     <SegmentedControl
       key="view-toggle"
       segments={[
@@ -126,7 +129,7 @@ export const BusinessLivePage: FC = () => {
           Boolean(dashboard.error) || dashboard.shifts.length === 0
         }
         isLoading={dashboard.isLoading}
-        busy={dashboard.isRefreshing || isLocating}
+        busy={dashboard.isRefreshing}
         testID="business-live-page"
         actions={
           <PrimaryButton

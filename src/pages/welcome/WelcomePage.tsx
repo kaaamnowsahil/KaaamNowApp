@@ -56,7 +56,11 @@ export const WelcomePage: FC<AuthScreenProps<typeof ROUTES.welcome>> = ({
       clearSignup();
     } catch (cause) {
       setError(
-        cause instanceof AuthApiError ? cause.message : t('auth.loginError'),
+        cause instanceof AuthApiError
+          ? cause.code === 'account_not_found'
+            ? t('auth.notRegistered')
+            : cause.message
+          : t('auth.loginError'),
       );
     } finally {
       setBusy(false);

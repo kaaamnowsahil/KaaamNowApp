@@ -8,27 +8,25 @@ import { FONTS } from '@/constants/fonts';
 import { useCurrentAddress } from '@/shared/hooks/useCurrentAddress';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/** Current device address; tap to look it up again. */
-export const BusinessLocation: FC<{ onLocatingChange?: (locating: boolean) => void }> = ({
-  onLocatingChange,
-}) => {
+/** Current device address; tap to look it up again. The saved address stays until that lookup returns. */
+export const BusinessLocation: FC<{ savedAddress?: string }> = ({ savedAddress = '' }) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState(savedAddress);
   const { locate, isLocating, locateError } = useCurrentAddress(picked =>
     setAddress(picked.address),
   );
 
   useEffect(() => {
-    locate();
+    if (savedAddress) setAddress(current => current || savedAddress);
+  }, [savedAddress]);
+
+  useEffect(() => {
+    if (!savedAddress) locate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    onLocatingChange?.(isLocating);
-  }, [isLocating, onLocatingChange]);
-
-  const label = locateError || (isLocating ? t('common.loading') : address);
+  const label = address || locateError || (isLocating ? t('common.loading') : '');
 
   return (
     <Pressable
@@ -43,9 +41,9 @@ export const BusinessLocation: FC<{ onLocatingChange?: (locating: boolean) => vo
       <MapPinIcon width={22} height={22} color={colors.primary} />
       <Text
         numberOfLines={2}
-        style={[
+          style={[
           styles.label,
-          { color: locateError ? colors.danger : colors.textMuted },
+          { color: !address && locateError ? colors.danger : colors.textMuted },
         ]}
       >
         {label}

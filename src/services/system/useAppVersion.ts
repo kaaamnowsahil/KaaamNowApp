@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NativeModules } from 'react-native';
 
+import { encryptedHeaders, readApiJson } from '@/services/api/payloadCrypto';
 import { apiBaseUrl } from '@/services/auth/authApi';
 
 type AppVersionModule = {
@@ -29,9 +30,11 @@ const readNativeVersion = async (): Promise<string> => {
 const readApiVersion = async (): Promise<string> => {
   const origin = apiBaseUrl.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
   try {
-    const response = await fetch(`${origin}/`, { headers: { Accept: 'application/json' } });
+    const response = await fetch(`${origin}/`, {
+      headers: encryptedHeaders({ Accept: 'application/json' }),
+    });
     if (!response.ok) return '';
-    const body = (await response.json()) as { version?: unknown };
+    const body = (await readApiJson(response)) as { version?: unknown };
     return typeof body.version === 'string' ? body.version : '';
   } catch {
     return '';

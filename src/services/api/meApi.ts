@@ -23,6 +23,7 @@ export type MyWorkerProfile = {
   category_slugs: string[];
   is_available: boolean;
   verification_status: 'pending' | 'verified' | 'rejected';
+  verification_note?: string | null;
   rating_avg: number;
   rating_count: number;
   /** Account on hold: no new shifts until support lifts it. */
@@ -37,6 +38,7 @@ export type MyBusinessProfile = {
   logo_url: string | null;
   phone: string;
   verification_status: string;
+  verification_note?: string | null;
   address_text: string | null;
   locality: string | null;
   latitude: number | null;

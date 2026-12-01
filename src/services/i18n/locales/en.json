@@ -55,6 +55,7 @@
     "newPassword": "New password",
     "working": "Please wait…",
     "loginError": "Could not sign in. Check your details and try again.",
+    "notRegistered": "This number is not registered. Please register first, then sign in.",
     "forgotSubtitle": "Enter your registered mobile number to reset your password.",
     "sendResetCode": "Send reset code",
     "resetPassword": "Reset password",
@@ -122,6 +123,8 @@
   },
   "workerHome": {
     "greeting": "Hello, {{name}} 👋",
+    "approved": "Approved",
+    "waiting": "Waiting for approval",
     "searchPlaceholder": "Search shifts...",
     "nearbyShifts": "Nearby shifts",
     "noShifts": "No shifts available right now.",
@@ -179,6 +182,12 @@
     "feedLimitedTitle": "You'll see fewer shifts for now",
     "feedLimitedBody": "Because of recent strikes, your feed is limited until {{date}}. Show up for booked shifts to avoid more strikes.",
     "contactSupport": "Contact support"
+  },
+  "verification": {
+    "rejectedTitle": "Your profile was not approved",
+    "rejectedWorker": "Your worker profile was not approved",
+    "rejectedBusiness": "Your business profile was not approved",
+    "rejectedFallback": "We could not approve this profile. Update it and try again, or contact support."
   },
   "shiftDetails": {
     "apply": "Apply for shift",
