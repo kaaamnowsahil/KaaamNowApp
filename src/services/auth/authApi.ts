@@ -39,7 +39,14 @@ export type AuthResponse = {
     active_role: string | null;
     roles: string[];
   };
+  other_device?: boolean;
+  login_ticket?: string | null;
 };
+
+/** Ticket for the on-screen question, when this account is already open somewhere else. */
+export function otherDeviceTicket(response: AuthResponse): string | null {
+  return response.other_device && response.login_ticket ? response.login_ticket : null;
+}
 
 type PhoneCheckResponse = {
   phone: string;
@@ -95,6 +102,9 @@ export async function checkPhoneForSignup(phone: string) {
 
 export const loginWithPassword = (phone: string, password: string) =>
   post<AuthResponse>('/auth/password/login', { phone, password });
+
+export const confirmOtherDevice = (loginTicket: string) =>
+  post<AuthResponse>('/auth/session/confirm', { login_ticket: loginTicket });
 
 export function completeSignup(input: {
   phone: string;

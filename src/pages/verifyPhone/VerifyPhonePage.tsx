@@ -4,6 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import {
   BodyNote,
+  ConfirmDialog,
   PrimaryButton,
   ScreenIntro,
   SecondaryButton,
@@ -41,6 +42,9 @@ export const VerifyPhonePage: FC<
     otpSent,
     delivery,
     error,
+    otherDevice,
+    keepOtherDevice,
+    replaceOtherDevice,
   } = useVerifyPhone(route.params.phone, route.params);
 
   return (
@@ -118,6 +122,18 @@ export const VerifyPhonePage: FC<
         )}{' '}
         {t('verifyPhone.neverShare')}
       </BodyNote>
+      {otherDevice ? (
+        <ConfirmDialog
+          title={t('auth.otherDeviceTitle')}
+          body={t('auth.otherDeviceBody')}
+          confirmLabel={t('auth.otherDeviceConfirm')}
+          cancelLabel={t('auth.otherDeviceKeep')}
+          onCancel={keepOtherDevice}
+          onConfirm={() => {
+            void replaceOtherDevice();
+          }}
+        />
+      ) : null}
     </FormScreen>
   );
 };

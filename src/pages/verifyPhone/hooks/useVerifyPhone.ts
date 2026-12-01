@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   AuthApiError,
   completeSignup,
+  confirmOtherDevice,
+  otherDeviceTicket,
   sendOtp,
   type OtpSendResponse,
 } from '@/services/auth/authApi';
@@ -99,8 +101,37 @@ export const useVerifyPhone = (
     }
   }, [phone, signupRole]);
 
+  const [otherDevice, setOtherDevice] = useState<string | null>(null);
   const setCode = (value: string) =>
     setCodeRaw(value.replace(/\D/g, '').slice(0, OTP_LENGTH));
+
+  const finishSignIn = async (
+    response: Awaited<ReturnType<typeof completeSignup>>,
+  ) => {
+    if (!signupRole) return;
+    await signIn({
+      phone,
+      role: responseRole(response.me.active_role, response.me.roles, signupRole),
+      tokens: response.tokens,
+    });
+    clearSignup();
+  };
+
+  const replaceOtherDevice = async () => {
+    if (!otherDevice) return;
+    setBusy(true);
+    setError('');
+    try {
+      await finishSignIn(await confirmOtherDevice(otherDevice));
+      setOtherDevice(null);
+    } catch (cause) {
+      setOtherDevice(null);
+      setError(cause instanceof AuthApiError ? cause.message : tr('verifyPhone.signupFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const onVerify = async () => {
     if (!signupRole || !otpSent) return;
     if (
@@ -128,16 +159,12 @@ export const useVerifyPhone = (
         worker,
         business,
       });
-      await signIn({
-        phone,
-        role: responseRole(
-          response.me.active_role,
-          response.me.roles,
-          signupRole,
-        ),
-        tokens: response.tokens,
-      });
-      clearSignup();
+      const ticket = otherDeviceTicket(response);
+      if (ticket) {
+        setOtherDevice(ticket);
+        return;
+      }
+      await finishSignIn(response);
     } catch (cause) {
       setError(
         cause instanceof AuthApiError
@@ -163,5 +190,11 @@ export const useVerifyPhone = (
     delivery,
     error,
     canSubmit: otpSent && code.length === OTP_LENGTH && expiresIn > 0 && !busy,
+    otherDevice,
+    keepOtherDevice: () => {
+      setOtherDevice(null);
+      setError(tr('auth.otherDeviceKept'));
+    },
+    replaceOtherDevice,
   };
 };

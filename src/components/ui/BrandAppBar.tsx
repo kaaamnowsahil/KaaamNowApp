@@ -3,14 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import BellIcon from '@/assets/figma/bell.svg';
-import { BRAND } from '@/constants/brand';
 import { FONTS } from '@/constants/fonts';
 import { useUnreadNotifications } from '@/services/notifications/useUnreadNotifications';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { BrandLogo } from './BrandLogo';
-
-const APP_NAME = BRAND.NAME;
 
 /** App bar contents: KaaamNow logo, 22px bold wordmark, outlined bell on the right. */
 export const BrandAppBar: FC<{ onBellPress?: () => void; hasUnread?: boolean }> = ({
@@ -28,7 +25,10 @@ export const BrandAppBar: FC<{ onBellPress?: () => void; hasUnread?: boolean }> 
   return (
     <>
       <BrandLogo size={30} />
-      <Text style={[styles.name, { color: colors.text }]}>{APP_NAME}</Text>
+      <Text style={styles.name}>
+        <Text style={{ color: colors.text }}>Kaaam</Text>
+        <Text style={{ color: colors.primary }}>Now</Text>
+      </Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={bellLabel}

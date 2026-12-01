@@ -6,6 +6,7 @@ export {
   BrandTile,
 } from './BrandLogo';
 export { BottomSheet } from './BottomSheet';
+export { ConfirmDialog } from './ConfirmDialog';
 export { BrandAppBar } from './BrandAppBar';
 export { ChipGroup } from './ChipGroup';
 export { EmptyState } from './EmptyState';

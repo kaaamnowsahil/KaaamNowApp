@@ -47,11 +47,10 @@ export const SplashPage: FC = () => {
         glow={motion.glow}
         pieces={motion.pieces}
       />
-      <Animated.Text
-        style={[styles.title, { color: colors.text }, rise(motion.word)]}
-      >
-        {SPLASH_STRINGS.BRAND_TITLE}
-      </Animated.Text>
+      <Animated.View style={[styles.titleRow, rise(motion.word)]}>
+        <Animated.Text style={[styles.title, { color: colors.text }]}>Kaaam</Animated.Text>
+        <Animated.Text style={[styles.title, { color: colors.primary }]}>Now</Animated.Text>
+      </Animated.View>
       <Animated.Text
         style={[styles.tagline, { color: colors.textMuted }, rise(motion.tag)]}
       >
@@ -69,8 +68,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingBottom: 60,
   },
-  title: {
+  titleRow: {
     marginTop: 30,
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  title: {
     fontFamily: FONTS.bold,
     fontSize: 30,
     textAlign: 'center',

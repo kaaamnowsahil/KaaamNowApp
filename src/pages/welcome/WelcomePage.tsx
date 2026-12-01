@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   BodyNote,
   BrandLogo,
+  ConfirmDialog,
   PopIn,
   PrimaryButton,
   ScreenIntro,
@@ -13,7 +14,12 @@ import {
 } from '@/components/ui';
 import { ROUTES } from '@/constants/routes';
 import { FormScreen } from '@/layout/FormScreen';
-import { loginWithPassword, AuthApiError } from '@/services/auth/authApi';
+import {
+  AuthApiError,
+  confirmOtherDevice,
+  loginWithPassword,
+  otherDeviceTicket,
+} from '@/services/auth/authApi';
 import { useAuthStore } from '@/services/auth/useAuthStore';
 import { useOnboardingStore } from '@/services/onboarding/useOnboardingStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -36,8 +42,23 @@ export const WelcomePage: FC<AuthScreenProps<typeof ROUTES.welcome>> = ({
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [otherDevice, setOtherDevice] = useState<string | null>(null);
   const signIn = useAuthStore(s => s.signIn);
   const clearSignup = useOnboardingStore(s => s.clearSignup);
+
+  const finishSignIn = async (
+    response: Awaited<ReturnType<typeof loginWithPassword>>,
+  ) => {
+    const role =
+      response.me.active_role === 'business' ||
+      response.me.active_role === 'worker'
+        ? response.me.active_role
+        : (response.me.roles.find(
+            value => value === 'business' || value === 'worker',
+          ) as UserRole | undefined) ?? 'worker';
+    await signIn({ phone: e164 ?? '', role, tokens: response.tokens });
+    clearSignup();
+  };
 
   const submit = async () => {
     if (!e164 || !password || busy) return;
@@ -45,15 +66,12 @@ export const WelcomePage: FC<AuthScreenProps<typeof ROUTES.welcome>> = ({
     setError('');
     try {
       const response = await loginWithPassword(e164, password);
-      const role =
-        response.me.active_role === 'business' ||
-        response.me.active_role === 'worker'
-          ? response.me.active_role
-          : (response.me.roles.find(
-              value => value === 'business' || value === 'worker',
-            ) as UserRole | undefined) ?? 'worker';
-      await signIn({ phone: e164, role, tokens: response.tokens });
-      clearSignup();
+      const ticket = otherDeviceTicket(response);
+      if (ticket) {
+        setOtherDevice(ticket);
+        return;
+      }
+      await finishSignIn(response);
     } catch (cause) {
       setError(
         cause instanceof AuthApiError
@@ -158,6 +176,34 @@ export const WelcomePage: FC<AuthScreenProps<typeof ROUTES.welcome>> = ({
           {t('faq.title')}
         </Text>
       </BodyNote>
+      {otherDevice ? (
+        <ConfirmDialog
+          title={t('auth.otherDeviceTitle')}
+          body={t('auth.otherDeviceBody')}
+          confirmLabel={t('auth.otherDeviceConfirm')}
+          cancelLabel={t('auth.otherDeviceKeep')}
+          onCancel={() => {
+            setOtherDevice(null);
+            setError(t('auth.otherDeviceKept'));
+          }}
+          onConfirm={() => {
+            const ticket = otherDevice;
+            setBusy(true);
+            void confirmOtherDevice(ticket)
+              .then(async response => {
+                setOtherDevice(null);
+                await finishSignIn(response);
+              })
+              .catch(cause => {
+                setOtherDevice(null);
+                setError(
+                  cause instanceof AuthApiError ? cause.message : t('auth.loginError'),
+                );
+              })
+              .finally(() => setBusy(false));
+          }}
+        />
+      ) : null}
     </FormScreen>
   );
 };
