@@ -2071,7 +2071,7 @@
     "attemptsLeft_one": "{{count}} try left.",
     "attemptsLeft_other": "{{count}} tries left.",
     "workerLocked": "Too many wrong tries. Ask {{business}} for a new code.",
-    "finishTask": "Finish task",
+    "finishTask": "Finish Work",
     "checkOutStep": "When the job is done, enter the completion code from the business.",
     "completeTaskBody": "Enter the completion code from the business to finish. You'll be paid the fixed price.",
     "markDone": "Mark task done",

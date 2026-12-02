@@ -40,7 +40,6 @@ export const BusinessLivePage: FC = () => {
       isVerified={dashboard.isVerified}
     />,
     <BusinessLocation key="location" savedAddress={dashboard.location} />,
-    <PromoBanners key="promo" audience="business" />,
     <SegmentedControl
       key="view-toggle"
       segments={[
@@ -60,6 +59,7 @@ export const BusinessLivePage: FC = () => {
             newApplicants={dashboard.newApplicants}
           />,
         ]),
+    <PromoBanners key="promo" audience="business" />,
     ...(dashboard.error
       ? [
           <EmptyState
