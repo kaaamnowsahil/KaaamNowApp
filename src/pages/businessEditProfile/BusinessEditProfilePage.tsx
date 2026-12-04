@@ -2,9 +2,8 @@ import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import BriefcaseIcon from '@/assets/icons/briefcase.svg';
-import MapPinIcon from '@/assets/figma/map-pin.svg';
 import PhoneIcon from '@/assets/figma/phone.svg';
-import { SelectSheetField, IconField, PrimaryButton } from '@/components/ui';
+import { AddressPartsFields, SelectSheetField, IconField, PrimaryButton } from '@/components/ui';
 import { ROUTES } from '@/constants/routes';
 import { FormScreen } from '@/layout/FormScreen';
 import type { AppScreenProps } from '@/types';
@@ -62,19 +61,13 @@ export const BusinessEditProfilePage: FC<
                 action={{ label: t('editProfile.verified'), tone: 'success' }}
                 testID="business-edit-phone"
             />
-            <IconField
-                label={t('businessSignup.addressLabel')}
-                icon={MapPinIcon}
-                value={form.form.address}
-                onChangeText={form.setAddress}
-                action={{
-                    label: form.isLocating
-                        ? t('businessSignup.locating')
-                        : t('businessSignup.useCurrent'),
-                    onPress: form.isLocating ? undefined : form.locate,
-                }}
-                error={form.errors.address || form.locateError || undefined}
-                testID="business-edit-address"
+            <AddressPartsFields
+                parts={form.form}
+                onPart={form.setPart}
+                onLocate={form.locate}
+                onManual={form.enterManually}
+                locating={form.isLocating}
+                error={form.addressError || form.errors.address || form.locateError || undefined}
             />
             <SelectSheetField
                 multiple

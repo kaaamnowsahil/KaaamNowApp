@@ -2,9 +2,9 @@ import type { FC } from 'react';
 
 import BriefcaseIcon from '@/assets/icons/briefcase.svg';
 import CalendarIcon from '@/assets/icons/calendar.svg';
-import MapPinIcon from '@/assets/figma/map-pin.svg';
 import UserIcon from '@/assets/figma/user.svg';
 import {
+  AddressPartsFields,
   BodyNote,
   SelectSheetField,
   IconField,
@@ -79,17 +79,12 @@ export const AddRolePage: FC<AppScreenProps<typeof ROUTES.addRole>> = ({
           error={f.errors.age}
         />
       ) : null}
-      <IconField
-        label={S.addressLabel}
-        icon={MapPinIcon}
-        placeholder={S.addressPlaceholder}
-        value={f.form.address}
-        onChangeText={f.setAddress}
-        autoComplete="street-address"
-        action={{
-          label: f.isLocating ? S.locating : S.useCurrent,
-          onPress: f.isLocating ? undefined : f.locate,
-        }}
+      <AddressPartsFields
+        parts={f.form}
+        onPart={f.setPart}
+        onLocate={f.locate}
+        onManual={f.enterManually}
+        locating={f.isLocating}
         error={f.errors.address || f.locateError || undefined}
       />
       <SelectSheetField

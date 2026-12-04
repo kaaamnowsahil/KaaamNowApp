@@ -1,3 +1,5 @@
+import { lookupPin } from './pinLookup';
+
 export type Coordinates = {
   latitude: number;
   longitude: number;
@@ -147,26 +149,81 @@ const reverseGeocodeOsm = async (
   );
   if (!response.ok) return null;
   const { address } = (await response.json()) as { address?: OsmAddress };
-  if (!address) return null;
-  const street = [address.house_number, address.road].filter(Boolean).join(' ');
+  return placeFromOsm(address).address || null;
+};
+
+export type GeocodedPlace = {
+  address: string;
+  street: string;
+  locality: string;
+  city: string;
+  state: string;
+  pinCode: string;
+};
+
+const placeFromOsm = (address?: OsmAddress): GeocodedPlace => {
+  const street = [address?.house_number, address?.road].filter(Boolean).join(' ');
   const locality =
-    address.suburb ??
-    address.neighbourhood ??
-    address.city_district ??
-    address.village;
+    address?.suburb ??
+    address?.neighbourhood ??
+    address?.city_district ??
+    '';
   const city =
-    address.city ?? address.town ?? address.county ?? address.state_district;
-  const parts = [
-    street,
-    locality,
-    city,
-    address.state,
-    address.postcode,
-  ].filter(
-    (part, index, all): part is string =>
-      Boolean(part) && all.indexOf(part) === index,
+    address?.city ??
+    address?.town ??
+    address?.village ??
+    address?.county ??
+    address?.state_district ??
+    '';
+  const state = address?.state ?? '';
+  const pinCode = address?.postcode ?? '';
+  const seen: string[] = [];
+  for (const part of [street, locality, city, state, pinCode]) {
+    if (part && !seen.some(item => item.toLowerCase() === part.toLowerCase())) seen.push(part);
+  }
+  return { address: seen.join(', '), street, locality, city, state, pinCode };
+};
+
+export const reverseGeocodePlace = async (
+  coordinates: Coordinates,
+  signal?: AbortSignal,
+): Promise<GeocodedPlace | null> => {
+  const params = buildQuery({
+    format: 'jsonv2',
+    addressdetails: '1',
+    lat: String(coordinates.latitude),
+    lon: String(coordinates.longitude),
+  });
+  const response = await fetch(
+    `https://nominatim.openstreetmap.org/reverse?${params}`,
+    { signal, headers: OSM_HEADERS },
   );
-  return parts.length ? parts.join(', ') : null;
+  if (!response.ok) return null;
+  const { address } = (await response.json()) as { address?: OsmAddress };
+  const place = placeFromOsm(address);
+  if (!place.address) return null;
+  if (/^\d{6}$/.test(place.pinCode)) {
+    const pinController = new AbortController();
+    const timer = setTimeout(() => pinController.abort(), 4000);
+    const onAbort = () => pinController.abort();
+    signal?.addEventListener('abort', onAbort);
+    try {
+      const pinPlace = await lookupPin(place.pinCode, pinController.signal);
+      if (pinPlace?.city) place.city = pinPlace.city;
+      if (pinPlace?.state) place.state = pinPlace.state;
+      const seen: string[] = [];
+      for (const part of [place.street, place.locality, place.city, place.state, place.pinCode]) {
+        if (part && !seen.some(item => item.toLowerCase() === part.toLowerCase())) seen.push(part);
+      }
+      place.address = seen.join(', ');
+    } catch {
+      // Keep the map city and state when the PIN directory is slow.
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    }
+  }
+  return place;
 };
 
 export const reverseGeocode = async (

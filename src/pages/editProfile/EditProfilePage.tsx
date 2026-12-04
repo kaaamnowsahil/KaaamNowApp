@@ -1,10 +1,9 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import MapPinIcon from '@/assets/figma/map-pin.svg';
 import PhoneIcon from '@/assets/figma/phone.svg';
 import UserIcon from '@/assets/figma/user.svg';
-import { SelectSheetField, IconField, PrimaryButton } from '@/components/ui';
+import { AddressPartsFields, SelectSheetField, IconField, PrimaryButton } from '@/components/ui';
 import type { ROUTES } from '@/constants/routes';
 import { FormScreen } from '@/layout/FormScreen';
 import type { AppScreenProps } from '@/types';
@@ -65,16 +64,13 @@ export const EditProfilePage: FC<AppScreenProps<typeof ROUTES.editProfile>> = ({
         action={{ label: t('editProfile.verified'), tone: 'success' }}
         testID="edit-phone"
       />
-      <IconField
-        label={t('editProfile.locationLabel')}
-        icon={MapPinIcon}
-        value={f.form.address}
-        onChangeText={f.setAddress}
-        action={{
-          label: f.isLocating ? t('editProfile.locating') : t('editProfile.change'),
-          onPress: f.isLocating ? undefined : f.locate,
-        }}
-        testID="edit-address"
+      <AddressPartsFields
+        parts={f.form}
+        onPart={f.setPart}
+        onLocate={f.locate}
+        onManual={f.enterManually}
+        locating={f.isLocating}
+        error={f.addressError || f.locateError || undefined}
       />
       <SelectSheetField
         multiple

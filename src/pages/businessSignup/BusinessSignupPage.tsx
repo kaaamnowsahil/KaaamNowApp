@@ -4,12 +4,12 @@ import { StyleSheet, Text } from 'react-native';
 
 import BriefcaseIcon from '@/assets/icons/briefcase.svg';
 import MailIcon from '@/assets/icons/mail.svg';
-import MapPinIcon from '@/assets/figma/map-pin.svg';
 import PhoneIcon from '@/assets/figma/phone.svg';
 import UserIcon from '@/assets/figma/user.svg';
 import {
   SelectSheetField,
   BodyNote,
+  AddressPartsFields,
   IconField,
   PrimaryButton,
   ScreenIntro,
@@ -140,23 +140,14 @@ export const BusinessSignupPage: FC<
         error={f.errors.email}
         testID="business-email"
       />
-      <IconField
-        label={t('businessSignup.addressLabel')}
-        icon={MapPinIcon}
-        placeholder={t('businessSignup.addressPlaceholder')}
-        value={f.form.address}
-        onChangeText={f.setAddress}
-        autoComplete="street-address"
-        textContentType="fullStreetAddress"
-        action={{
-          label: f.isLocating
-            ? t('businessSignup.locating')
-            : t('businessSignup.useCurrent'),
-          onPress: f.isLocating ? undefined : f.locate,
-        }}
-        onBlur={() => f.touch('address')}
+      <AddressPartsFields
+        parts={f.form}
+        onPart={f.setPart}
+        onLocate={f.locate}
+        onManual={f.enterManually}
+        locating={f.isLocating}
+        onBlurStreet={() => f.touch('address')}
         error={f.errors.address || f.locateError || undefined}
-        testID="business-address"
       />
       <SelectSheetField
         multiple

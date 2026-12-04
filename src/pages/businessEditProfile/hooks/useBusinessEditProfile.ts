@@ -2,6 +2,15 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { meApi } from '@/services/api/meApi';
+import {
+    composeAddress,
+    EMPTY_ADDRESS_PARTS,
+    partsFromSaved,
+    withAddressPart,
+    withPickedAddress,
+    type AddressParts,
+} from '@/services/maps/addressParts';
+import { pinPlaceIssue } from '@/services/maps/pinLookup';
 import { useProfilePhoto } from '@/services/media/useProfilePhoto';
 import { useShiftAction } from '@/services/shifts/useShiftFlow';
 import { useApiQuery } from '@/shared/hooks/useApiQuery';
@@ -14,9 +23,12 @@ import {
     type BusinessEditProfileForm,
 } from '../schema';
 
-const EMPTY_FORM: BusinessEditProfileForm = {
+type FormState = BusinessEditProfileForm & AddressParts;
+
+const EMPTY_FORM: FormState = {
     businessName: '',
     address: '',
+    ...EMPTY_ADDRESS_PARTS,
     businessTypes: [],
 };
 
@@ -28,8 +40,8 @@ export const useBusinessEditProfile = (onSaved: () => void) => {
         [],
     );
     const business = query.data?.[0].business;
-    const [initial, setInitial] = useState<BusinessEditProfileForm | null>(null);
-    const [form, setForm] = useState<BusinessEditProfileForm>(EMPTY_FORM);
+    const [initial, setInitial] = useState<FormState | null>(null);
+    const [form, setForm] = useState<FormState>(EMPTY_FORM);
     const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const { busy, run } = useShiftAction();
@@ -37,9 +49,11 @@ export const useBusinessEditProfile = (onSaved: () => void) => {
 
     useEffect(() => {
         if (!business || initial) return;
+        const parts = partsFromSaved(business.address_text || business.locality, business);
         const loaded = {
             businessName: business.business_name,
-            address: business.address_text || business.locality || '',
+            ...parts,
+            address: composeAddress(parts) || business.address_text || business.locality || '',
             businessTypes: business.business_type_slugs,
         };
         setInitial(loaded);
@@ -54,10 +68,14 @@ export const useBusinessEditProfile = (onSaved: () => void) => {
         setErrors(previous => ({ ...previous, [key]: '' }));
     };
     const currentAddress = useCurrentAddress(picked => {
-        update('address', picked.address);
+        setForm(current => withPickedAddress(current, picked));
         setCoords({ lat: picked.lat, lng: picked.lng });
     });
     const parsed = schema.safeParse(form);
+    const placeIssue = pinPlaceIssue(form);
+    const addressError = placeIssue
+        ? t(placeIssue === 'pin' ? 'addressFields.pinRequired' : 'addressFields.pinLookup')
+        : '';
     const isDirty = initial !== null && JSON.stringify(form) !== JSON.stringify(initial);
 
     return {
@@ -69,12 +87,12 @@ export const useBusinessEditProfile = (onSaved: () => void) => {
         phone: toLocalDigits(business?.phone ?? ''),
         businessTypeOptions: query.data?.[1] ?? [],
         busy,
-        canSave: parsed.success && isDirty && !busy,
+        addressError,
+        canSave: parsed.success && !placeIssue && isDirty && !busy,
         setBusinessName: (value: string) => update('businessName', value),
-        setAddress: (value: string) => {
-            update('address', value);
-            setCoords(null);
-        },
+        setPart: (key: keyof AddressParts, value: string) =>
+            setForm(current => withAddressPart(current, key, value)),
+        enterManually: () => setCoords(null),
         toggleBusinessType: (id: string) =>
             update(
                 'businessTypes',
@@ -86,7 +104,7 @@ export const useBusinessEditProfile = (onSaved: () => void) => {
         ...photo,
         save: () => {
             const result = schema.safeParse(form);
-            if (!result.success) {
+            if (!result.success || pinPlaceIssue(form)) {
                 const nextErrors: Record<string, string> = {};
                 for (const issue of result.error.issues) {
                     const key = String(issue.path[0]);
@@ -100,6 +118,10 @@ export const useBusinessEditProfile = (onSaved: () => void) => {
                     meApi.updateProfile({
                         business_name: result.data.businessName,
                         address_text: result.data.address,
+                        locality: form.locality.trim() || null,
+                        city: form.city.trim() || null,
+                        state: form.state.trim() || null,
+                        pin_code: form.pinCode.trim() || null,
                         business_type_slugs: result.data.businessTypes,
                         ...(coords ? { latitude: coords.lat, longitude: coords.lng } : {}),
                     }),

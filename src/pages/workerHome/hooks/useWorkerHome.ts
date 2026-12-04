@@ -71,7 +71,6 @@ export const useWorkerHome = () => {
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [position, setPosition] = useState<DevicePosition | null>(null);
-  const [positionResolved, setPositionResolved] = useState(false);
   const [currentLabel, setCurrentLabel] = useState('');
   const [refreshedLabel, setRefreshedLabel] = useState('');
   const [isLocating, setIsLocating] = useState(false);
@@ -96,27 +95,30 @@ export const useWorkerHome = () => {
   const savedLabelRef = useRef('');
 
   const locate = useCallback(async (updateLabel = false) => {
-    setIsLocating(true);
+    if (updateLabel) setIsLocating(true);
     setLocationError('');
-    const next = await getDevicePosition(12000, updateLabel);
-    if (!isMounted.current) return;
-    if (next) {
-      setPosition(next);
-      if (updateLabel || !savedLabelRef.current) {
-        const label = await reverseGeocode(next).catch(() => null);
-        if (!isMounted.current) return;
-        if (updateLabel) {
-          if (label) setRefreshedLabel(label);
-        } else if (!savedLabelRef.current && label) {
-          setCurrentLabel(label);
+    try {
+      const next = await getDevicePosition(8000, updateLabel);
+      if (!isMounted.current) return;
+      if (next) {
+        setPosition(next);
+        if (updateLabel || !savedLabelRef.current) {
+          const label = await Promise.race([
+            reverseGeocode(next).catch(() => null),
+            new Promise<null>(resolve => setTimeout(() => resolve(null), 4000)),
+          ]);
+          if (!isMounted.current) return;
+          if (updateLabel) {
+            if (label) setRefreshedLabel(label);
+          } else if (!savedLabelRef.current && label) {
+            setCurrentLabel(label);
+          }
         }
+      } else if (updateLabel || !savedLabelRef.current) {
+        setLocationError(WORKER_HOME_STRINGS.AVAILABILITY.LOCATION_DENIED);
       }
-    } else if (updateLabel || !savedLabelRef.current) {
-      setLocationError(WORKER_HOME_STRINGS.AVAILABILITY.LOCATION_DENIED);
-    }
-    if (isMounted.current) {
-      setPositionResolved(true);
-      setIsLocating(false);
+    } finally {
+      if (isMounted.current) setIsLocating(false);
     }
   }, []);
 
@@ -133,14 +135,17 @@ export const useWorkerHome = () => {
       ? { latitude: worker.latitude, longitude: worker.longitude }
       : null;
   const coords = position ?? savedCoords;
+  const coordsRef = useRef(coords);
+  coordsRef.current = coords;
   const radius = DISTANCE_OPTIONS.find(o => o.id === filters.distanceId)?.max;
 
   const fetchPage = async (offset: number) => {
+    const here = coordsRef.current;
     const page = await shiftsApi.feed({
       shift_type: status,
       q: debouncedQuery || undefined,
-      lat: coords?.latitude,
-      lng: coords?.longitude,
+      lat: here?.latitude,
+      lng: here?.longitude,
       radius_km: radius && Number.isFinite(radius) ? radius : undefined,
       limit: FEED_PAGE_SIZE,
       offset,
@@ -155,20 +160,26 @@ export const useWorkerHome = () => {
   };
 
   const feed = useApiQuery(
-    async () => (positionResolved ? fetchPage(0) : null),
-    [
-      positionResolved,
-      status,
-      debouncedQuery,
-      coords?.latitude,
-      coords?.longitude,
-      radius,
-      filters.businessTypeIds.join(','),
-    ],
+    () => fetchPage(0),
+    [status, debouncedQuery, radius, filters.businessTypeIds.join(',')],
   );
 
+  const coordKey = coords
+    ? `${coords.latitude.toFixed(4)},${coords.longitude.toFixed(4)}`
+    : '';
+  const lastCoordKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (lastCoordKey.current === null) {
+      lastCoordKey.current = coordKey;
+      return;
+    }
+    if (lastCoordKey.current === coordKey) return;
+    lastCoordKey.current = coordKey;
+    feed.refreshSilently().catch(() => undefined);
+  }, [coordKey, feed.refreshSilently]);
+
   useRealtime('shifts', () => {
-    if (positionResolved) feed.refreshSilently().catch(() => undefined);
+    feed.refreshSilently().catch(() => undefined);
   });
 
   const savedLabel = worker?.address_text || worker?.locality || '';
@@ -279,7 +290,7 @@ export const useWorkerHome = () => {
     navigation.navigate(ROUTES.shiftDetails, { shift });
 
   return {
-    isLoading: !positionResolved || feed.isLoading,
+    isLoading: feed.isLoading,
     error: feed.error,
     retry: feed.reload,
     firstName: firstName(worker?.full_name),

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PermissionsAndroid, Platform } from 'react-native';
 
-import { reverseGeocode } from '@/services/maps/googleMaps';
+import { reverseGeocodePlace } from '@/services/maps/googleMaps';
 import type { PickedAddress } from '@/types';
 
 const LOCATE_TIMEOUT_MS = 20000;
@@ -13,7 +13,7 @@ const lookupAddress = async (latitude: number, longitude: number) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), GEOCODE_TIMEOUT_MS);
   try {
-    return await reverseGeocode({ latitude, longitude }, controller.signal);
+    return await reverseGeocodePlace({ latitude, longitude }, controller.signal);
   } catch {
     return null;
   } finally {
@@ -51,11 +51,19 @@ export const useCurrentAddress = (
       Geolocation.getCurrentPosition(
         async position => {
           const { latitude, longitude } = position.coords;
-          const address =
-            (await lookupAddress(latitude, longitude)) ||
-            `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+          const place = await lookupAddress(latitude, longitude);
+          const address = place?.address || `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
           if (finish(null)) {
-            onPicked({ address, lat: latitude, lng: longitude });
+            onPicked({
+              address,
+              lat: latitude,
+              lng: longitude,
+              street: place?.street,
+              locality: place?.locality,
+              city: place?.city,
+              state: place?.state,
+              pinCode: place?.pinCode,
+            });
           }
         },
         () => finish(t('workerSignup.locationError')),

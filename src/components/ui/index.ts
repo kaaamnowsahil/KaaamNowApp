@@ -10,6 +10,7 @@ export { ConfirmDialog } from './ConfirmDialog';
 export { BrandAppBar } from './BrandAppBar';
 export { ChipGroup } from './ChipGroup';
 export { EmptyState } from './EmptyState';
+export { AddressPartsFields } from './AddressPartsFields';
 export { IconField } from './IconField';
 export { Loader } from './Loader';
 export { PopIn, Rise } from './motion';

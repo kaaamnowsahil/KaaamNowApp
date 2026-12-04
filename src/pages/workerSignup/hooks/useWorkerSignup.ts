@@ -14,17 +14,27 @@ import {
   loadWorkerSignupOptions,
 } from '@/services/auth';
 import type { SignupOption } from '@/services/auth/signupCatalogApi';
+import {
+  EMPTY_ADDRESS_PARTS,
+  withAddressPart,
+  withPickedAddress,
+  type AddressParts,
+} from '@/services/maps/addressParts';
+import { pinPlaceIssue } from '@/services/maps/pinLookup';
 import { toE164India, toLocalDigits } from '@/utils/phone';
 import { fieldErrors } from '@/utils/validation';
 
 import { createWorkerSignupSchema, type WorkerSignupForm } from '../schema';
 
-const EMPTY: WorkerSignupForm = {
+type SignupForm = WorkerSignupForm & AddressParts;
+
+const EMPTY: SignupForm = {
   fullName: '',
   phone: '',
   email: '',
   age: '',
   address: '',
+  ...EMPTY_ADDRESS_PARTS,
   workTypes: [],
   password: '',
   confirmPassword: '',
@@ -36,7 +46,7 @@ export const useWorkerSignup = (
   const { t } = useTranslation();
   const workerSignupSchema = createWorkerSignupSchema(t);
   const setWorker = useOnboardingStore(s => s.setWorker);
-  const [form, setForm] = useState<WorkerSignupForm>(EMPTY);
+  const [form, setForm] = useState<SignupForm>(EMPTY);
   const [location, setLocation] = useState<GeoPoint | undefined>();
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Partial<Record<keyof WorkerSignupForm, boolean>>>({});
@@ -66,9 +76,9 @@ export const useWorkerSignup = (
       active = false;
     };
   }, [t]);
-  const update = <K extends keyof WorkerSignupForm>(
+  const update = <K extends keyof SignupForm>(
     key: K,
-    value: WorkerSignupForm[K],
+    value: SignupForm[K],
   ) => {
     setForm(prev => ({ ...prev, [key]: value }));
     setServerErrors(prev => ({ ...prev, [key]: '' }));
@@ -82,16 +92,22 @@ export const useWorkerSignup = (
       serverErrors[key] || (submitted || touched[key] ? schemaErrors[key] : '');
     if (message) errors[key] = message;
   }
+  if (submitted || touched.address) {
+    const placeIssue = pinPlaceIssue(form);
+    if (placeIssue) {
+      errors.address = t(placeIssue === 'pin' ? 'addressFields.pinRequired' : 'addressFields.pinLookup');
+    }
+  }
 
   const currentAddress = useCurrentAddress(picked => {
-    update('address', picked.address);
+    setForm(current => withPickedAddress(current, picked));
     setLocation({ lat: picked.lat, lng: picked.lng });
   });
 
   const submit = async () => {
     setSubmitted(true);
     const parsed = parsedForm;
-    if (!parsed.success || busy) {
+    if (!parsed.success || busy || pinPlaceIssue(form)) {
       return;
     }
     const phone = toE164India(parsed.data.phone) as string;
@@ -114,6 +130,10 @@ export const useWorkerSignup = (
       email: parsed.data.email || undefined,
       age: Number(parsed.data.age),
       address: parsed.data.address,
+      locality: form.locality.trim() || undefined,
+      city: form.city.trim() || undefined,
+      state: form.state.trim() || undefined,
+      pinCode: form.pinCode.trim() || undefined,
       location,
       workTypes: parsed.data.workTypes,
       password: parsed.data.password,
@@ -137,10 +157,9 @@ export const useWorkerSignup = (
     setPassword: (v: string) => update('password', v),
     setConfirmPassword: (v: string) => update('confirmPassword', v),
     setAge: (v: string) => update('age', v.replace(/\D/g, '').slice(0, 2)),
-    setAddress: (v: string) => {
-      update('address', v);
-      setLocation(undefined);
-    },
+    setPart: (key: keyof AddressParts, value: string) =>
+      setForm(current => withAddressPart(current, key, value)),
+    enterManually: () => setLocation(undefined),
     toggleWorkType: (id: string) => {
       setTouched(prev => ({ ...prev, workTypes: true }));
       update(

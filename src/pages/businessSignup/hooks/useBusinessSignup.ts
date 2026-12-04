@@ -13,6 +13,13 @@ import {
   type OtpSendResponse,
   loadBusinessSignupOptions,
 } from '@/services/auth';
+import {
+  EMPTY_ADDRESS_PARTS,
+  withAddressPart,
+  withPickedAddress,
+  type AddressParts,
+} from '@/services/maps/addressParts';
+import { pinPlaceIssue } from '@/services/maps/pinLookup';
 import { toE164India, toLocalDigits } from '@/utils/phone';
 import { fieldErrors } from '@/utils/validation';
 
@@ -22,12 +29,15 @@ import {
   type BusinessSignupForm,
 } from '../schema';
 
-const EMPTY: BusinessSignupForm = {
+type SignupForm = BusinessSignupForm & AddressParts;
+
+const EMPTY: SignupForm = {
   businessName: '',
   contactName: '',
   phone: '',
   email: '',
   address: '',
+  ...EMPTY_ADDRESS_PARTS,
   businessTypes: [],
   password: '',
   confirmPassword: '',
@@ -39,7 +49,7 @@ export const useBusinessSignup = (
   const { t } = useTranslation();
   const businessSignupSchema = createBusinessSignupSchema(t);
   const setBusiness = useOnboardingStore(s => s.setBusiness);
-  const [form, setForm] = useState<BusinessSignupForm>(EMPTY);
+  const [form, setForm] = useState<SignupForm>(EMPTY);
   const [location, setLocation] = useState<GeoPoint | undefined>();
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Partial<Record<keyof BusinessSignupForm, boolean>>>({});
@@ -87,16 +97,22 @@ export const useBusinessSignup = (
       serverErrors[key] || (submitted || touched[key] ? schemaErrors[key] : '');
     if (message) errors[key] = message;
   }
+  if (submitted || touched.address) {
+    const placeIssue = pinPlaceIssue(form);
+    if (placeIssue) {
+      errors.address = t(placeIssue === 'pin' ? 'addressFields.pinRequired' : 'addressFields.pinLookup');
+    }
+  }
 
   const currentAddress = useCurrentAddress(picked => {
-    update('address', picked.address);
+    setForm(current => withPickedAddress(current, picked));
     setLocation({ lat: picked.lat, lng: picked.lng });
   });
 
   const submit = async () => {
     setSubmitted(true);
     const parsed = parsedForm;
-    if (!parsed.success || busy) {
+    if (!parsed.success || busy || pinPlaceIssue(form)) {
       return;
     }
     const phone = toE164India(parsed.data.phone) as string;
@@ -119,6 +135,10 @@ export const useBusinessSignup = (
       phone,
       email: parsed.data.email || undefined,
       address: parsed.data.address,
+      locality: form.locality.trim() || undefined,
+      city: form.city.trim() || undefined,
+      state: form.state.trim() || undefined,
+      pinCode: form.pinCode.trim() || undefined,
       location,
       businessTypes: parsed.data.businessTypes,
       password: parsed.data.password,
@@ -142,10 +162,9 @@ export const useBusinessSignup = (
     setEmail: (v: string) => update('email', v.trim()),
     setPassword: (v: string) => update('password', v),
     setConfirmPassword: (v: string) => update('confirmPassword', v),
-    setAddress: (v: string) => {
-      update('address', v);
-      setLocation(undefined);
-    },
+    setPart: (key: keyof AddressParts, value: string) =>
+      setForm(current => withAddressPart(current, key, value)),
+    enterManually: () => setLocation(undefined),
     toggleBusinessType: (id: string) => {
       setTouched(prev => ({ ...prev, businessTypes: true }));
       if (form.businessTypes.includes(id)) {

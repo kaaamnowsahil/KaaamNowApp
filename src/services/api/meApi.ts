@@ -18,6 +18,9 @@ export type MyWorkerProfile = {
   phone: string;
   address_text: string | null;
   locality: string | null;
+  city?: string | null;
+  state?: string | null;
+  pin_code?: string | null;
   latitude: number | null;
   longitude: number | null;
   category_slugs: string[];
@@ -41,6 +44,9 @@ export type MyBusinessProfile = {
   verification_note?: string | null;
   address_text: string | null;
   locality: string | null;
+  city?: string | null;
+  state?: string | null;
+  pin_code?: string | null;
   latitude: number | null;
   longitude: number | null;
   business_type_slugs: string[];
@@ -75,6 +81,10 @@ export type ProfilePatch = {
   business_type_slugs?: string[];
   category_slugs?: string[];
   address_text?: string;
+  locality?: string | null;
+  city?: string | null;
+  state?: string | null;
+  pin_code?: string | null;
   latitude?: number;
   longitude?: number;
 };

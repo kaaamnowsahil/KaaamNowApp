@@ -10,6 +10,10 @@ export type WorkerSignup = {
   email?: string;
   age: number;
   address: string;
+  locality?: string;
+  city?: string;
+  state?: string;
+  pinCode?: string;
   location?: GeoPoint;
   workTypes: string[];
   /** Kept in memory only until server-side registration completes. */
@@ -22,6 +26,10 @@ export type BusinessSignup = {
   phone: string;
   email?: string;
   address: string;
+  locality?: string;
+  city?: string;
+  state?: string;
+  pinCode?: string;
   location?: GeoPoint;
   businessTypes: string[];
   /** Kept in memory only until server-side registration completes. */

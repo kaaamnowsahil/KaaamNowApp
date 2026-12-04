@@ -2,6 +2,15 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { meApi } from '@/services/api/meApi';
+import {
+  composeAddress,
+  EMPTY_ADDRESS_PARTS,
+  partsFromSaved,
+  withAddressPart,
+  withPickedAddress,
+  type AddressParts,
+} from '@/services/maps/addressParts';
+import { pinPlaceIssue } from '@/services/maps/pinLookup';
 import { useProfilePhoto } from '@/services/media/useProfilePhoto';
 import { useShiftAction } from '@/services/shifts/useShiftFlow';
 import { useApiQuery } from '@/shared/hooks/useApiQuery';
@@ -11,9 +20,12 @@ import { toLocalDigits } from '@/utils/phone';
 
 import { createEditProfileSchema, type EditProfileForm } from '../schema';
 
-const EMPTY_FORM: EditProfileForm = {
+type FormState = EditProfileForm & AddressParts;
+
+const EMPTY_FORM: FormState = {
   fullName: '',
   address: '',
+  ...EMPTY_ADDRESS_PARTS,
   workTypes: [],
 };
 
@@ -26,8 +38,8 @@ export const useEditProfile = (onSaved: () => void) => {
   );
   const profile = query.data?.[0];
   const worker = profile?.worker;
-  const [initial, setInitial] = useState<EditProfileForm | null>(null);
-  const [form, setForm] = useState<EditProfileForm>(EMPTY_FORM);
+  const [initial, setInitial] = useState<FormState | null>(null);
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
     null,
   );
@@ -40,9 +52,11 @@ export const useEditProfile = (onSaved: () => void) => {
 
   useEffect(() => {
     if (!worker || initial) return;
+    const parts = partsFromSaved(worker.address_text || worker.locality, worker);
     const loaded = {
       fullName: worker.full_name,
-      address: worker.address_text || worker.locality || '',
+      ...parts,
+      address: composeAddress(parts) || worker.address_text || worker.locality || '',
       workTypes: worker.category_slugs,
     };
     setInitial(loaded);
@@ -55,11 +69,15 @@ export const useEditProfile = (onSaved: () => void) => {
   ) => setForm(prev => ({ ...prev, [key]: value }));
 
   const currentAddress = useCurrentAddress(picked => {
-    update('address', picked.address);
+    setForm(current => withPickedAddress(current, picked));
     setCoords({ lat: picked.lat, lng: picked.lng });
   });
 
   const parsed = editProfileSchema.safeParse(form);
+  const placeIssue = pinPlaceIssue(form);
+  const addressError = placeIssue
+    ? t(placeIssue === 'pin' ? 'addressFields.pinRequired' : 'addressFields.pinLookup')
+    : '';
   const isDirty =
     initial !== null && JSON.stringify(form) !== JSON.stringify(initial);
 
@@ -71,12 +89,12 @@ export const useEditProfile = (onSaved: () => void) => {
     phone: toLocalDigits(worker?.phone ?? profile?.account.phone ?? ''),
     workTypeOptions: query.data?.[1] ?? [],
     busy,
-    canSave: parsed.success && isDirty && !busy,
+    addressError,
+    canSave: parsed.success && !placeIssue && isDirty && !busy,
     setFullName: (v: string) => update('fullName', v),
-    setAddress: (v: string) => {
-      update('address', v);
-      setCoords(null);
-    },
+    setPart: (key: keyof AddressParts, value: string) =>
+      setForm(current => withAddressPart(current, key, value)),
+    enterManually: () => setCoords(null),
     toggleWorkType: (id: string) =>
       update(
         'workTypes',
@@ -87,12 +105,16 @@ export const useEditProfile = (onSaved: () => void) => {
     ...currentAddress,
     ...photo,
     save: () => {
-      if (!parsed.success) return;
+      if (!parsed.success || pinPlaceIssue(form)) return;
       run(
         () =>
           meApi.updateProfile({
             full_name: parsed.data.fullName,
             address_text: parsed.data.address,
+            locality: form.locality.trim() || null,
+            city: form.city.trim() || null,
+            state: form.state.trim() || null,
+            pin_code: form.pinCode.trim() || null,
             category_slugs: parsed.data.workTypes,
             ...(coords ? { latitude: coords.lat, longitude: coords.lng } : {}),
           }),

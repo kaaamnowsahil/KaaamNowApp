@@ -6,6 +6,13 @@ import { loadBusinessSignupOptions, loadWorkerSignupOptions } from '@/services/a
 import type { SignupOption } from '@/services/auth/signupCatalogApi';
 import { useAuthStore, type AuthTokens } from '@/services/auth/useAuthStore';
 import type { GeoPoint, UserRole } from '@/services/onboarding/useOnboardingStore';
+import {
+  EMPTY_ADDRESS_PARTS,
+  withAddressPart,
+  withPickedAddress,
+  type AddressParts,
+} from '@/services/maps/addressParts';
+import { pinPlaceIssue } from '@/services/maps/pinLookup';
 import { useCurrentAddress } from '@/shared/hooks/useCurrentAddress';
 
 import { ADD_ROLE_STRINGS as S } from '../constants/addRoleStrings';
@@ -13,7 +20,7 @@ import { ADD_ROLE_STRINGS as S } from '../constants/addRoleStrings';
 const MIN_AGE = 18;
 const MIN_ADDRESS_LENGTH = 3;
 
-type Form = {
+type Form = AddressParts & {
   name: string;
   age: string;
   businessName: string;
@@ -21,7 +28,14 @@ type Form = {
   types: string[];
 };
 
-const EMPTY: Form = { name: '', age: '', businessName: '', address: '', types: [] };
+const EMPTY: Form = {
+  name: '',
+  age: '',
+  businessName: '',
+  address: '',
+  ...EMPTY_ADDRESS_PARTS,
+  types: [],
+};
 
 const validate = (role: UserRole, form: Form) => {
   const errors: Partial<Record<keyof Form, string>> = {};
@@ -36,6 +50,10 @@ const validate = (role: UserRole, form: Form) => {
 const buildBody = (role: UserRole, form: Form, location?: GeoPoint) => {
   const place = {
     address_text: form.address.trim(),
+    locality: form.locality.trim() || null,
+    city: form.city.trim() || null,
+    state: form.state.trim() || null,
+    pin_code: form.pinCode.trim() || null,
     latitude: location?.lat ?? null,
     longitude: location?.lng ?? null,
   };
@@ -62,7 +80,7 @@ const buildBody = (role: UserRole, form: Form, location?: GeoPoint) => {
 
 /** Adds the user's other role, then signs in again with tokens that carry both roles. */
 export const useAddRole = (role: UserRole, onDone: () => void) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [form, setForm] = useState<Form>(EMPTY);
   const [location, setLocation] = useState<GeoPoint | undefined>();
   const [submitted, setSubmitted] = useState(false);
@@ -90,15 +108,21 @@ export const useAddRole = (role: UserRole, onDone: () => void) => {
   };
 
   const currentAddress = useCurrentAddress(picked => {
-    update('address', picked.address);
+    setForm(current => withPickedAddress(current, picked));
     setLocation({ lat: picked.lat, lng: picked.lng });
   });
 
   const errors = submitted ? validate(role, form) : {};
+  if (submitted) {
+    const placeIssue = pinPlaceIssue(form);
+    if (placeIssue) {
+      errors.address = t(placeIssue === 'pin' ? 'addressFields.pinRequired' : 'addressFields.pinLookup');
+    }
+  }
 
   const submit = async () => {
     setSubmitted(true);
-    if (busy || Object.keys(validate(role, form)).length) return;
+    if (busy || Object.keys(validate(role, form)).length || pinPlaceIssue(form)) return;
     setBusy(true);
     try {
       const result = await apiRequest<{ tokens: AuthTokens }>('POST', '/me/roles', {
@@ -125,10 +149,9 @@ export const useAddRole = (role: UserRole, onDone: () => void) => {
     setName: (v: string) => update('name', v),
     setAge: (v: string) => update('age', v.replace(/\D/g, '').slice(0, 2)),
     setBusinessName: (v: string) => update('businessName', v),
-    setAddress: (v: string) => {
-      update('address', v);
-      setLocation(undefined);
-    },
+    setPart: (key: keyof AddressParts, value: string) =>
+      setForm(current => withAddressPart(current, key, value)),
+    enterManually: () => setLocation(undefined),
     toggleType: (id: string) =>
       update(
         'types',

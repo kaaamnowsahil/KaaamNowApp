@@ -207,7 +207,7 @@ export const WorkerHomePage: FC = () => {
           ) : undefined
         }
         isLoading={home.isLoading}
-        busy={home.isLocating || home.availabilityPending}
+        busy={home.availabilityPending}
       />
       {home.isFilterOpen ? (
         <FilterSheet

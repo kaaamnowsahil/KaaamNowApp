@@ -17,6 +17,20 @@
     "view": "View",
     "okay": "Okay"
   },
+  "addressFields": {
+    "manual": "Enter manually",
+    "useCurrent": "Use current location",
+    "locating": "Finding your address…",
+    "street": "House / street",
+    "streetPlaceholder": "House, building, street",
+    "locality": "Locality",
+    "city": "City",
+    "state": "State",
+    "pin": "PIN code",
+    "pinRequired": "PIN code is required.",
+    "pinLookup": "Enter a valid PIN. City and state fill from it.",
+    "filledFromPin": "Fills from PIN"
+  },
   "appearance": {
     "title": "Choose your appearance",
     "subtitle": "Your preference applies to Worker and Business modes.",
