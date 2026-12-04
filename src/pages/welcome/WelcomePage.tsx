@@ -94,12 +94,14 @@ export const WelcomePage: FC<AuthScreenProps<typeof ROUTES.welcome>> = ({
         <>
           <PrimaryButton
             label={busy ? t('auth.working') : t('welcome.signIn')}
+            loading={busy}
             disabled={!e164 || !password || busy}
             onPress={submit}
             testID="welcome-sign-in"
           />
           <SecondaryButton
             label={t('welcome.createAccount')}
+            disabled={busy}
             onPress={() => navigation.navigate(ROUTES.roleSelect)}
             testID="welcome-create-account"
           />
