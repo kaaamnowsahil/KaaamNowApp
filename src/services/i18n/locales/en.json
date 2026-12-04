@@ -206,6 +206,8 @@
     "rejectedTitle": "Your profile was not approved",
     "rejectedWorker": "Your worker profile was not approved",
     "rejectedBusiness": "Your business profile was not approved",
+    "rejectedReasonLabel": "Why: ",
+    "rejectedNextStep": "What to do: fix the issue in your profile, save it, and we will review again. Need help? Contact support.",
     "rejectedFallback": "We could not approve this profile. Update it and try again, or contact support."
   },
   "shiftDetails": {
@@ -304,6 +306,8 @@
     "acceptAgain": "Accept again",
     "youWithdrew": "You withdrew from this shift",
     "cantApplyAgain": "You can't apply again to this shift",
+    "needsApproval": "Approved workers only",
+    "needsApprovalHint": "Your profile must be approved before you can accept or book shifts.",
     "agreeLive": "I agree to the Live Work rules above and the Worker terms & conditions.",
     "agreeScheduled": "I agree to the cancellation policy above and the Worker terms & conditions.",
     "agreeRequired": "Tick the box to agree before you continue.",
@@ -907,6 +911,8 @@
     "emptyScheduledBody": "Create a shift in advance and workers up to 30 km away can apply.",
     "createShift": "+ Create shift",
     "postLiveRequest": "+ Post live request",
+    "needsApproval": "Approved businesses only",
+    "needsApprovalHint": "Your business must be approved before you can post shifts.",
     "tabs": {
       "dashboard": "Dashboard",
       "shifts": "Shifts",
@@ -1497,6 +1503,10 @@
     "reviewTitle": "Review & pay",
     "trackTitle": "Live Work",
     "modeTag": "Business",
+    "notFoundTitle": "This Live Work isn’t available",
+    "notFoundBody": "It may have finished or been removed. Go back to your dashboard to post or track other work.",
+    "backToDashboard": "Back to dashboard",
+    "loadErrorTitle": "Couldn’t load Live Work",
     "category": "Category",
     "categoryPlaceholder": "Choose a category",
     "searchCategory": "Search categories",
@@ -1599,7 +1609,7 @@
       "worker": "The Worker cancelled",
       "system": "Cancelled automatically"
     },
-    "offline": "You are offline. Showing the last known status.",
+    "offline": "Could not reach KaaamNow. Check your connection and try again.",
     "actionFailed": "Could not complete the action",
     "myLiveWork": "Your Live Work",
     "workerTag": "Worker",

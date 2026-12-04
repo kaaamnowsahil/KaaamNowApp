@@ -1,5 +1,6 @@
 /** Same AES-256-GCM envelope as the API: {"payload": base64(iv || ciphertext || tag)}. */
 
+import 'react-native-get-random-values';
 import { gcm } from '@noble/ciphers/aes.js';
 import { randomBytes } from '@noble/ciphers/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
@@ -7,6 +8,7 @@ import { utf8ToBytes } from '@noble/hashes/utils.js';
 
 declare const process: { env: { API_DATA_ENCRYPT?: string; API_SECRET_KEY?: string } };
 
+/** From `.env.dev` / `.env.prod` via babel inline. Never hardcode the secret here. */
 const secret = process.env.API_SECRET_KEY || '';
 
 export const apiEncryptionEnabled =
@@ -19,6 +21,7 @@ function key(): Uint8Array {
   return cachedKey;
 }
 
+/** Standard Base64 alphabet (RFC 4648) — not a secret, must match the API. */
 const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 function bytesToBase64(bytes: Uint8Array): string {

@@ -53,6 +53,7 @@ import type {
   LivePoint,
   WorkerLiveBooking,
 } from '@/services/liveWork/liveWorkTypes';
+import { LiveLoadError } from './components/LiveLoadError';
 import {
   useCountdown,
   useLivePolling,
@@ -176,7 +177,7 @@ export const WorkerLiveBookingPage: FC<
     data: booking,
     setData,
     error: loadError,
-    offline,
+    errorCode,
     refresh,
   } = useLivePolling<WorkerLiveBooking>(load, LIVE_POLL_MS);
   const [busy, setBusy] = useState(false);
@@ -288,14 +289,23 @@ export const WorkerLiveBookingPage: FC<
     });
 
   if (!booking) {
+    const leave = () =>
+      navigation.popTo(ROUTES.mainTabs, tabHome(ROUTES.workerHome));
     return (
       <FormScreen
         title={S.trackTitle}
         headerTag={S.workerTag}
-        isLoading={!loadError && !offline}
+        onBack={leave}
+        isLoading={!loadError}
+        fillLastBlock
       >
-        <LiveText tone="danger">{loadError || S.offline}</LiveText>
-        <SecondaryButton label={S.retry} onPress={() => refresh()} />
+        <LiveLoadError
+          missing={errorCode === 'live_work_not_found'}
+          message={loadError}
+          leaveLabel={S.goHome}
+          onRetry={() => refresh()}
+          onLeave={leave}
+        />
       </FormScreen>
     );
   }
@@ -406,7 +416,6 @@ export const WorkerLiveBookingPage: FC<
         ) : null}
       </View>
 
-      {offline ? <LiveText tone="muted">{S.offline}</LiveText> : null}
       {loadError ? <LiveText tone="danger">{loadError}</LiveText> : null}
       {sharing ? (
         <LiveText tone={locationDenied ? 'danger' : 'muted'}>

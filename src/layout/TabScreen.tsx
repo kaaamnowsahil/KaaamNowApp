@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   title: { fontFamily: FONTS.bold, fontSize: 22, lineHeight: 30.8 },
-  content: { paddingHorizontal: 20, paddingTop: 12 },
+  content: { paddingHorizontal: 20, paddingTop: 4 },
   fillContent: {
     flexGrow: 1,
     justifyContent: 'center',

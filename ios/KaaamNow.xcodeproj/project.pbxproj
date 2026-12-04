@@ -12,10 +12,10 @@
 		46683A8DC6380970243B0086 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		541DA965F7774A18AF28670B /* Montserrat-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 803C402D5B41480EBD0C3B18 /* Montserrat-Regular.ttf */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
-		A1B2C3D42CA4567400665402 /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D42CA4567400665401 /* AppVersion.swift */; };
-		A1B2C3D42CA4567400665404 /* AppVersion.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D42CA4567400665403 /* AppVersion.m */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		A1B2C3D42CA4567400665402 /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D42CA4567400665401 /* AppVersion.swift */; };
+		A1B2C3D42CA4567400665404 /* AppVersion.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D42CA4567400665403 /* AppVersion.m */; };
 		A40F1F94805B4C06980819BD /* Montserrat-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 76BA2D60E35941B795FA84AD /* Montserrat-SemiBold.ttf */; };
 		ABCD00000000000000000001 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = ABCD00000000000000000002 /* GoogleService-Info.plist */; };
 		D6A2C0FE70DBE70616913C32 /* Pods_KaaamNow.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 79CF070DF402681EEE1A0D02 /* Pods_KaaamNow.framework */; };
@@ -31,8 +31,6 @@
 		3B4392A12AC88292D35C810B /* Pods-KaaamNow.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-KaaamNow.debug.xcconfig"; path = "Target Support Files/Pods-KaaamNow/Pods-KaaamNow.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-KaaamNow.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-KaaamNow.release.xcconfig"; path = "Target Support Files/Pods-KaaamNow/Pods-KaaamNow.release.xcconfig"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = KaaamNow/AppDelegate.swift; sourceTree = "<group>"; };
-		A1B2C3D42CA4567400665401 /* AppVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppVersion.swift; path = KaaamNow/AppVersion.swift; sourceTree = "<group>"; };
-		A1B2C3D42CA4567400665403 /* AppVersion.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = AppVersion.m; path = KaaamNow/AppVersion.m; sourceTree = "<group>"; };
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = KaaamNow/SceneDelegate.swift; sourceTree = "<group>"; };
 		76BA2D60E35941B795FA84AD /* Montserrat-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Montserrat-SemiBold.ttf"; path = "../assets/fonts/Montserrat-SemiBold.ttf"; sourceTree = "<group>"; };
 		79CF070DF402681EEE1A0D02 /* Pods_KaaamNow.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_KaaamNow.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -40,6 +38,8 @@
 		803C402D5B41480EBD0C3B18 /* Montserrat-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Montserrat-Regular.ttf"; path = "../assets/fonts/Montserrat-Regular.ttf"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = KaaamNow/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		87FA703874F84749BAAFF5EC /* Montserrat-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Montserrat-Bold.ttf"; path = "../assets/fonts/Montserrat-Bold.ttf"; sourceTree = "<group>"; };
+		A1B2C3D42CA4567400665401 /* AppVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppVersion.swift; path = KaaamNow/AppVersion.swift; sourceTree = "<group>"; };
+		A1B2C3D42CA4567400665403 /* AppVersion.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = AppVersion.m; path = KaaamNow/AppVersion.m; sourceTree = "<group>"; };
 		ABCD00000000000000000002 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "KaaamNow/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -150,6 +150,7 @@
 				B385B248CFD27E27008D1D79 /* [CP-User] [RNFB] Core Configuration */,
 				BD126AD4A7D9F1CACDE724CC /* [RNFB] Embed Firebase SPM Frameworks */,
 				F18DEDF2BB5E28235F254123 /* [RNFB] Remove duplicate Firebase/Google SPM binary xcframework signature files */,
+				9D41CAC45B35A3F3FF36027F /* [CP-User] [RNFB] Crashlytics Configuration */,
 			);
 			buildRules = (
 			);
@@ -248,6 +249,20 @@
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-KaaamNow/Pods-KaaamNow-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
+		};
+		9D41CAC45B35A3F3FF36027F /* [CP-User] [RNFB] Crashlytics Configuration */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
+				"$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "[CP-User] [RNFB] Crashlytics Configuration";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "#!/usr/bin/env bash\n#\n# Copyright (c) 2016-present Invertase Limited & Contributors\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this library except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#   http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\nset -e\n\nif [[ ${PODS_ROOT} && -f \"${PODS_ROOT}/FirebaseCrashlytics/run\" ]]; then\n  echo \"info: Exec FirebaseCrashlytics Run from Pods\"\n  if ! \"${PODS_ROOT}/FirebaseCrashlytics/run\"; then\n    echo \"warning: FirebaseCrashlytics run (CocoaPods) failed; continuing without failing the build. Common causes: no network, invalid/placeholder GoogleService-Info.plist credentials, or Firebase project mismatch.\"\n  fi\nelif [[ -f \"${PROJECT_DIR}/FirebaseCrashlytics.framework/run\" ]]; then\n  echo \"info: Exec FirebaseCrashlytics Run from framework\"\n  if ! \"${PROJECT_DIR}/FirebaseCrashlytics.framework/run\"; then\n    echo \"warning: FirebaseCrashlytics run (framework) failed; continuing without failing the build. Common causes: no network, invalid/placeholder GoogleService-Info.plist credentials, or Firebase project mismatch.\"\n  fi\nelse\n  # SPM: upload-symbols is at a known path in the SourcePackages checkout.\n  # BUILD_DIR is typically DerivedData/Project-hash/Build/Products — strip from /Build onward\n  # to get the DerivedData project root where SourcePackages lives.\n  SPM_CRASHLYTICS_DIR=\"${BUILD_DIR%Build/*}SourcePackages/checkouts/firebase-ios-sdk/Crashlytics\"\n  SPM_UPLOAD_SYMBOLS=\"${SPM_CRASHLYTICS_DIR}/upload-symbols\"\n\n  # GoogleService-Info.plist normally lives in the target folder\n  # (ios/<TargetName>/GoogleService-Info.plist) — that's where both Expo's config\n  # plugin and RNFB's documented manual/CLI setup place it. Fall back to the\n  # PROJECT_DIR root for setups that put it there instead.\n  if [[ -n \"${TARGET_NAME}\" && -f \"${PROJECT_DIR}/${TARGET_NAME}/GoogleService-Info.plist\" ]]; then\n    GSP_PATH=\"${PROJECT_DIR}/${TARGET_NAME}/GoogleService-Info.plist\"\n  elif [[ -f \"${PROJECT_DIR}/GoogleService-Info.plist\" ]]; then\n    GSP_PATH=\"${PROJECT_DIR}/GoogleService-Info.plist\"\n  else\n    GSP_PATH=\"\"\n  fi\n\n  if [[ -z \"${GSP_PATH}\" ]]; then\n    echo \"warning: GoogleService-Info.plist not found at ${PROJECT_DIR}/${TARGET_NAME}/GoogleService-Info.plist or ${PROJECT_DIR}/GoogleService-Info.plist. Skipping dSYM upload.\"\n  elif [[ -x \"${SPM_UPLOAD_SYMBOLS}\" ]]; then\n    echo \"info: Exec FirebaseCrashlytics upload-symbols from SPM\"\n    if ! \"${SPM_UPLOAD_SYMBOLS}\" -gsp \"${GSP_PATH}\" -p ios \"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}\"; then\n      echo \"warning: FirebaseCrashlytics upload-symbols (SPM) failed; continuing without failing the build. Common causes: no network, invalid/placeholder GoogleService-Info.plist credentials, or Firebase project mismatch.\"\n    fi\n  elif [[ -f \"${SPM_UPLOAD_SYMBOLS}\" ]]; then\n    echo \"info: Exec FirebaseCrashlytics upload-symbols from SPM (chmod +x)\"\n    chmod +x \"${SPM_UPLOAD_SYMBOLS}\"\n    if ! \"${SPM_UPLOAD_SYMBOLS}\" -gsp \"${GSP_PATH}\" -p ios \"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}\"; then\n      echo \"warning: FirebaseCrashlytics upload-symbols (SPM) failed; continuing without failing the build. Common causes: no network, invalid/placeholder GoogleService-Info.plist credentials, or Firebase project mismatch.\"\n    fi\n  else\n    echo \"warning: FirebaseCrashlytics run script not found at CocoaPods, framework, or SPM paths. Skipping dSYM upload.\"\n    echo \"warning: Checked: \\${PODS_ROOT}/FirebaseCrashlytics/run, \\${PROJECT_DIR}/FirebaseCrashlytics.framework/run, ${SPM_UPLOAD_SYMBOLS}\"\n  fi\nfi\n";
 		};
 		B385B248CFD27E27008D1D79 /* [CP-User] [RNFB] Core Configuration */ = {
 			isa = PBXShellScriptBuildPhase;

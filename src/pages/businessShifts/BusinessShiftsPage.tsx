@@ -94,7 +94,10 @@ export const BusinessShiftsPage: FC = () => {
                 }
                 onCancel={() => shifts.openCancel(shift)}
                 onPay={() => shifts.payDeposit(shift)}
-                onPublish={() => shifts.publish(shift)}
+                onPublish={() => {
+                  if (!shifts.isVerified) return;
+                  shifts.publish(shift);
+                }}
                 onOpenBooked={() => shifts.openBooked(shift)}
                 onOpenWithdrawn={shifts.openApplicants}
                 onOpenLive={() => shifts.openLive(shift)}
@@ -121,11 +124,19 @@ export const BusinessShiftsPage: FC = () => {
         busy={Boolean(shifts.payingId || shifts.publishingId || shifts.isCancelling)}
         testID="business-shifts-page"
         actions={
-          <PrimaryButton
-            label={t('businessDashboard.createShift')}
-            onPress={shifts.openSchedule}
-            testID="business-create-shift"
-          />
+          shifts.isVerified ? (
+            <PrimaryButton
+              label={t('businessDashboard.createShift')}
+              onPress={shifts.openSchedule}
+              testID="business-create-shift"
+            />
+          ) : (
+            <PrimaryButton
+              label={t('businessDashboard.needsApproval')}
+              disabled
+              testID="business-create-shift"
+            />
+          )
         }
       />
       {shifts.cancelTarget ? (

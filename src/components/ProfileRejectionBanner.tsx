@@ -1,45 +1,58 @@
+import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useState, type FC } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, StyleSheet, Text, View } from 'react-native';
+import { AppState, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { BRAND } from '@/constants/brand';
 import { FONTS } from '@/constants/fonts';
+import { ROUTES } from '@/constants/routes';
 import { ApiError } from '@/services/api/apiClient';
 import { meApi } from '@/services/api/meApi';
+import { whatsappUrl } from '@/utils/links';
 import { useTheme } from '@/theme/ThemeProvider';
+import type { TabAppNavigation } from '@/types/navigation';
 
-/** Shows the admin's reason when this worker or business profile was rejected. */
-export const ProfileRejectionBanner: FC<{ role: 'worker' | 'business' }> = () => {
+/** Shows why a profile was rejected and what the person should do next. Login stays open. */
+export const ProfileRejectionBanner: FC<{ role: 'worker' | 'business' }> = ({ role }) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const [items, setItems] = useState<Array<{ key: string; title: string; note: string | null }>>([]);
+  const navigation = useNavigation<TabAppNavigation>();
+  const [item, setItem] = useState<{
+    title: string;
+    note: string | null;
+    editRoute: typeof ROUTES.editProfile | typeof ROUTES.businessEditProfile;
+    editLabel: string;
+  } | null>(null);
 
   const refresh = useCallback(() => {
     meApi
       .profile()
       .then(profile => {
-        const next = [
-          profile.worker?.verification_status === 'rejected'
-            ? {
-                key: 'worker',
-                title: t('verification.rejectedWorker'),
-                note: profile.worker.verification_note ?? null,
-              }
-            : null,
-          profile.business?.verification_status === 'rejected'
-            ? {
-                key: 'business',
-                title: t('verification.rejectedBusiness'),
-                note: profile.business.verification_note ?? null,
-              }
-            : null,
-        ].filter(item => item !== null);
-        setItems(next);
+        if (role === 'worker' && profile.worker?.verification_status === 'rejected') {
+          setItem({
+            title: t('verification.rejectedWorker'),
+            note: profile.worker.verification_note ?? null,
+            editRoute: ROUTES.editProfile,
+            editLabel: t('editProfile.title'),
+          });
+          return;
+        }
+        if (role === 'business' && profile.business?.verification_status === 'rejected') {
+          setItem({
+            title: t('verification.rejectedBusiness'),
+            note: profile.business.verification_note ?? null,
+            editRoute: ROUTES.businessEditProfile,
+            editLabel: t('businessProfile.editBusinessProfile'),
+          });
+          return;
+        }
+        setItem(null);
       })
       .catch((error: unknown) => {
         if (error instanceof ApiError && (error.status === 401 || error.status === 403)) return;
         console.error('Could not refresh the profile.', error);
       });
-  }, [t]);
+  }, [role, t]);
 
   useEffect(() => {
     refresh();
@@ -49,29 +62,45 @@ export const ProfileRejectionBanner: FC<{ role: 'worker' | 'business' }> = () =>
     return () => subscription.remove();
   }, [refresh]);
 
-  if (items.length === 0) return null;
+  if (!item) return null;
 
   return (
-    <View style={styles.stack}>
-      {items.map(item => (
-        <View
-          key={item.key}
-          accessibilityRole="alert"
-          style={[styles.card, { borderColor: colors.danger, backgroundColor: colors.fill }]}
+    <View
+      accessibilityRole="alert"
+      style={[styles.card, { borderColor: colors.danger, backgroundColor: colors.fill }]}
+    >
+      <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
+      <Text style={[styles.body, { color: colors.textMuted }]}>
+        <Text style={[styles.label, { color: colors.text }]}>
+          {t('verification.rejectedReasonLabel')}
+        </Text>
+        {item.note?.trim() || t('verification.rejectedFallback')}
+      </Text>
+      <Text style={[styles.body, { color: colors.textMuted }]}>
+        {t('verification.rejectedNextStep')}
+      </Text>
+      <View style={styles.actions}>
+        <Pressable accessibilityRole="button" onPress={() => navigation.navigate(item.editRoute)}>
+          <Text style={[styles.link, { color: colors.primary }]}>{item.editLabel}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => Linking.openURL(whatsappUrl(BRAND.SUPPORT_WHATSAPP))}
         >
-          <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
-          <Text style={[styles.body, { color: colors.textMuted }]}>
-            {item.note || t('verification.rejectedFallback')}
+          <Text style={[styles.link, { color: colors.primary }]}>
+            {t('workerHome.contactSupport')}
           </Text>
-        </View>
-      ))}
+        </Pressable>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  stack: { gap: 8 },
-  card: { borderWidth: 1, borderRadius: 14, padding: 14, gap: 4 },
+  card: { borderWidth: 1, borderRadius: 14, padding: 14, gap: 6 },
   title: { fontFamily: FONTS.semiBold, fontSize: 15 },
+  label: { fontFamily: FONTS.semiBold, fontSize: 13 },
   body: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 4 },
+  link: { fontFamily: FONTS.semiBold, fontSize: 13 },
 });

@@ -63,6 +63,18 @@ export const LIVE_TEXT = {
   get modeTag() {
     return k('modeTag');
   },
+  get notFoundTitle() {
+    return k('notFoundTitle');
+  },
+  get notFoundBody() {
+    return k('notFoundBody');
+  },
+  get backToDashboard() {
+    return k('backToDashboard');
+  },
+  get loadErrorTitle() {
+    return k('loadErrorTitle');
+  },
   get category() {
     return k('category');
   },
@@ -324,6 +336,9 @@ export const LIVE_TEXT = {
   workerNumber: (n: number) => k('workerNumber', { n }),
   get offline() {
     return k('offline');
+  },
+  get errorGeneric() {
+    return k('errorGeneric');
   },
   get actionFailed() {
     return k('actionFailed');

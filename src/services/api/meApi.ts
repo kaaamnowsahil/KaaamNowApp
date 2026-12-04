@@ -31,6 +31,8 @@ export type MyWorkerProfile = {
   rating_count: number;
   /** Account on hold: no new shifts until support lifts it. */
   banned_at?: string | null;
+  /** Why this account is on hold. Empty when the hold came from strikes. */
+  hold_reason?: string | null;
   /** Fewer shifts in the feed until then (strikes). */
   feed_limited_until?: string | null;
 };
@@ -52,6 +54,10 @@ export type MyBusinessProfile = {
   business_type_slugs: string[];
   rating_avg: number;
   rating_count: number;
+  /** Account on hold: no new shifts until support lifts it. */
+  held_at?: string | null;
+  /** Why this account is on hold. */
+  hold_reason?: string | null;
 };
 
 export type MyAccount = {

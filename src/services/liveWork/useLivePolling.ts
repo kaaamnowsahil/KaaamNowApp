@@ -15,22 +15,30 @@ export function useLivePolling<T extends { version: string }>(
 ) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
   const loadRef = useRef(load);
   loadRef.current = load;
+  const stopPollRef = useRef(false);
 
   const refresh = useCallback(async () => {
     try {
       const next = await loadRef.current();
       setData(current => (current?.version === next.version ? current : next));
       setError('');
+      setErrorCode(null);
       setOffline(false);
+      stopPollRef.current = false;
       return next;
     } catch (cause) {
-      const isOffline =
-        cause instanceof ApiError && cause.code === 'network_error';
+      const code = cause instanceof ApiError ? cause.code : null;
+      const isOffline = code === 'network_error';
       setOffline(isOffline);
-      setError(isOffline ? '' : liveErrorText(cause));
+      setErrorCode(code);
+      // Always keep a real message. Never blank the screen into a fake "offline" state.
+      setError(liveErrorText(cause));
+      // Missing bookings won't come back — don't keep hammering the API.
+      stopPollRef.current = code === 'live_work_not_found';
       return null;
     }
   }, []);
@@ -39,11 +47,11 @@ export function useLivePolling<T extends { version: string }>(
     refresh().catch(() => undefined);
     let active = AppState.currentState === 'active';
     const timer = setInterval(() => {
-      if (active) refresh().catch(() => undefined);
+      if (active && !stopPollRef.current) refresh().catch(() => undefined);
     }, intervalMs);
     const subscription = AppState.addEventListener('change', state => {
       active = state === 'active';
-      if (active) refresh().catch(() => undefined);
+      if (active && !stopPollRef.current) refresh().catch(() => undefined);
     });
     return () => {
       clearInterval(timer);
@@ -51,7 +59,7 @@ export function useLivePolling<T extends { version: string }>(
     };
   }, [intervalMs, refresh]);
 
-  return { data, setData, error, offline, refresh };
+  return { data, setData, error, errorCode, offline, refresh };
 }
 
 /** Ticking seconds-left for a server deadline, corrected for device clock skew. */

@@ -92,7 +92,8 @@ export const ShiftDetailsPage: FC<
   const { shift } = detail;
   const info = detail.data;
   const action = useShiftAction();
-  const canReapply = Boolean(info?.can_reapply);
+  const needsApproval = info?.accept_block_reason === 'not_verified';
+  const canReapply = Boolean(info?.can_reapply) && !needsApproval;
   const hasLeft =
     canReapply ||
     Boolean(info?.reapply_block_reason && info.reapply_block_reason !== 'business_cancelled');
@@ -117,6 +118,10 @@ export const ShiftDetailsPage: FC<
   const termsRecorded = useRef(false);
   function agreeAndAccept() {
     setActionError('');
+    if (needsApproval) {
+      setActionError(SHIFT_DETAILS_STRINGS.NEEDS_APPROVAL_HINT);
+      return;
+    }
     if (!agreed) {
       setAgreeError(t('shiftDetails.agreeRequired'));
       return;
@@ -313,6 +318,9 @@ export const ShiftDetailsPage: FC<
   const primary = (() => {
     switch (bookingStatus) {
       case undefined:
+        if (needsApproval) {
+          return { label: SHIFT_DETAILS_STRINGS.NEEDS_APPROVAL, isDisabled: true };
+        }
         if (againPrimary) return againPrimary;
         return hasTimeConflict
           ? { label: SHIFT_DETAILS_STRINGS.TIME_CONFLICT_ACTION, isDisabled: true }
@@ -383,6 +391,11 @@ export const ShiftDetailsPage: FC<
                     error={agreeError}
                     testID="shift-details-agree"
                   />
+                ) : null}
+                {needsApproval && !bookingStatus ? (
+                  <Text style={[styles.actionError, { color: colors.textSubtle }]}>
+                    {SHIFT_DETAILS_STRINGS.NEEDS_APPROVAL_HINT}
+                  </Text>
                 ) : null}
                 {actionError ? (
                   <Text style={[styles.actionError, { color: colors.danger }]}>

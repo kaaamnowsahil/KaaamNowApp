@@ -29,6 +29,7 @@ import {
   liveErrorText,
   LIVE_POLL_MS,
 } from '@/services/liveWork/liveWorkFormat';
+import { LiveLoadError } from './components/LiveLoadError';
 import {
   BUSINESS_LIVE_STATUS,
   LIVE_TEXT as S,
@@ -78,7 +79,7 @@ export const BusinessLiveWorkPage: FC<
     data: booking,
     setData,
     error: loadError,
-    offline,
+    errorCode,
     refresh,
   } = useLivePolling<BusinessLiveBooking>(load, LIVE_POLL_MS);
   const [busy, setBusy] = useState(false);
@@ -178,10 +179,20 @@ export const BusinessLiveWorkPage: FC<
       <FormScreen
         title={S.trackTitle}
         headerTag={S.modeTag}
-        isLoading={!loadError && !offline}
+        onBack={() =>
+          navigation.popTo(ROUTES.mainTabs, tabHome(ROUTES.businessLive))
+        }
+        isLoading={!loadError}
+        fillLastBlock
       >
-        <LiveText tone="danger">{loadError || S.offline}</LiveText>
-        <SecondaryButton label={S.retry} onPress={() => refresh()} />
+        <LiveLoadError
+          missing={errorCode === 'live_work_not_found'}
+          message={loadError}
+          onRetry={() => refresh()}
+          onLeave={() =>
+            navigation.popTo(ROUTES.mainTabs, tabHome(ROUTES.businessLive))
+          }
+        />
       </FormScreen>
     );
   }
@@ -318,7 +329,6 @@ export const BusinessLiveWorkPage: FC<
         </View>
       </View>
 
-      {offline ? <LiveText tone="muted">{S.offline}</LiveText> : null}
       {loadError ? <LiveText tone="danger">{loadError}</LiveText> : null}
       {status === 'awaiting_payment' ? (
         <LiveCard>

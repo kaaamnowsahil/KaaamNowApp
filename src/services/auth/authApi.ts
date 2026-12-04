@@ -54,15 +54,20 @@ type PhoneCheckResponse = {
   roles: string[];
 };
 
+const AUTH_REQUEST_TIMEOUT_MS = 30000;
+
 async function post<T>(
   path: string,
   body: object,
   accessToken?: string,
 ): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), AUTH_REQUEST_TIMEOUT_MS);
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method: 'POST',
+      signal: controller.signal,
       headers: encryptedHeaders({
         Accept: 'application/json',
         'Content-Type': 'application/json',
@@ -70,8 +75,17 @@ async function post<T>(
       }),
       body: encryptBody(body),
     });
-  } catch {
-    throw new AuthApiError(tr('errors.unreachable'), 'network_error', 0);
+  } catch (cause) {
+    const aborted =
+      (cause instanceof Error && cause.name === 'AbortError') ||
+      controller.signal.aborted;
+    throw new AuthApiError(
+      aborted ? tr('errors.requestFailed') : tr('errors.unreachable'),
+      aborted ? 'timeout' : 'network_error',
+      0,
+    );
+  } finally {
+    clearTimeout(timer);
   }
 
   if (response.status === 204) return undefined as T;

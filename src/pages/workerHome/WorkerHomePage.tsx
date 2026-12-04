@@ -44,27 +44,31 @@ export const WorkerHomePage: FC = () => {
   const emptyState = WORKER_HOME_STRINGS.EMPTY_STATE[home.status];
 
   const blocks = [
-    <View key="intro" style={styles.greetingRow}>
-      <Text accessibilityRole="header" style={[styles.greeting, { color: colors.text }]}>
-        {home.firstName
-          ? t('workerHome.greeting', { name: home.firstName })
-          : WORKER_HOME_STRINGS.GREETING_FALLBACK}
-      </Text>
-      {home.verificationStatus === 'verified' ? (
-        <BadgeCheckIcon
-          accessibilityLabel={t('workerHome.approved')}
-          width={22}
-          height={22}
-          color={colors.success}
-        />
-      ) : home.verificationStatus === 'pending' ? (
-        <BadgeAlertIcon
-          accessibilityLabel={t('workerHome.waiting')}
-          width={22}
-          height={22}
-          color={colors.warning}
-        />
-      ) : null}
+    <View key="top" style={{ gap: 8 }}>
+      <ProfileRejectionBanner role="worker" />
+      <WorkerAccountHoldBanner />
+      <View style={styles.greetingRow}>
+        <Text accessibilityRole="header" style={[styles.greeting, { color: colors.text }]}>
+          {home.firstName
+            ? t('workerHome.greeting', { name: home.firstName })
+            : WORKER_HOME_STRINGS.GREETING_FALLBACK}
+        </Text>
+        {home.verificationStatus === 'verified' ? (
+          <BadgeCheckIcon
+            accessibilityLabel={t('workerHome.approved')}
+            width={22}
+            height={22}
+            color={colors.success}
+          />
+        ) : home.verificationStatus === 'pending' ? (
+          <BadgeAlertIcon
+            accessibilityLabel={t('workerHome.waiting')}
+            width={22}
+            height={22}
+            color={colors.warning}
+          />
+        ) : null}
+      </View>
     </View>,
     <LocationButton
       key="location"
@@ -120,8 +124,6 @@ export const WorkerHomePage: FC = () => {
         ) : null}
       </Pressable>
     </View>,
-    <ProfileRejectionBanner key="rejection" role="worker" />,
-    <WorkerAccountHoldBanner key="account-hold" />,
     <WorkerLiveWorkEntry key="live-work" />,
     <SegmentedControl
       key="segments"

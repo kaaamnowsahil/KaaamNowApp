@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 
 import CalendarDaysIcon from '@/assets/figma/calendar-days.svg';
 import ZapIcon from '@/assets/figma/zap.svg';
@@ -11,6 +12,7 @@ import {
   SegmentedControl,
 } from '@/components/ui';
 import { ProfileRejectionBanner } from '@/components/ProfileRejectionBanner';
+import { BusinessAccountHoldBanner } from './components/BusinessAccountHoldBanner';
 import { PromoBanners } from '@/components/PromoBanners';
 import { TabScreen } from '@/layout/TabScreen';
 import {
@@ -33,12 +35,14 @@ export const BusinessLivePage: FC = () => {
   const isLive = dashboard.view === 'live';
 
   const blocks = [
-    <ProfileRejectionBanner key="rejection" role="business" />,
-    <BusinessOverview
-      key="overview"
-      businessName={dashboard.businessName}
-      isVerified={dashboard.isVerified}
-    />,
+    <View key="top" style={{ gap: 8 }}>
+      <ProfileRejectionBanner role="business" />
+      <BusinessAccountHoldBanner />
+      <BusinessOverview
+        businessName={dashboard.businessName}
+        isVerified={dashboard.isVerified}
+      />
+    </View>,
     <BusinessLocation key="location" savedAddress={dashboard.location} />,
     <SegmentedControl
       key="view-toggle"
@@ -94,7 +98,10 @@ export const BusinessLivePage: FC = () => {
               }
               onCancel={() => dashboard.openCancel(shift)}
               onPay={() => dashboard.payDeposit(shift)}
-              onPublish={() => dashboard.publish(shift)}
+              onPublish={() => {
+                if (!dashboard.isVerified) return;
+                dashboard.publish(shift);
+              }}
               onOpenBooked={() => dashboard.openBooked(shift)}
               onOpenWithdrawn={dashboard.openApplicants}
               onOpenLive={() => dashboard.openLive(shift)}
@@ -132,15 +139,23 @@ export const BusinessLivePage: FC = () => {
         busy={dashboard.isRefreshing}
         testID="business-live-page"
         actions={
-          <PrimaryButton
-            label={t(
-              isLive
-                ? 'businessDashboard.postLiveRequest'
-                : 'businessDashboard.createShift',
-            )}
-            onPress={dashboard.openSchedule}
-            testID="business-create-shift"
-          />
+          dashboard.isVerified ? (
+            <PrimaryButton
+              label={t(
+                isLive
+                  ? 'businessDashboard.postLiveRequest'
+                  : 'businessDashboard.createShift',
+              )}
+              onPress={dashboard.openSchedule}
+              testID="business-create-shift"
+            />
+          ) : (
+            <PrimaryButton
+              label={t('businessDashboard.needsApproval')}
+              disabled
+              testID="business-create-shift"
+            />
+          )
         }
       />
       {dashboard.cancelTarget ? (

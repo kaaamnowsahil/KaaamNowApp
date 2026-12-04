@@ -57,7 +57,12 @@ export const BusinessShiftReviewPage: FC<
   const { colors } = useTheme();
   const { draft } = route.params;
   const postingGate = useLocalityPostingGate(draft.latitude, draft.longitude);
-  const postingBlocked = postingGate != null && !postingGate.allowed;
+  const profile = useApiQuery(() => meApi.profile(), []);
+  const needsApproval =
+    profile.data != null &&
+    profile.data.business?.verification_status !== 'verified';
+  const postingBlocked =
+    needsApproval || (postingGate != null && !postingGate.allowed);
   const { busy, run } = useShiftAction();
   const [promoCode, setPromoCode] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
@@ -130,6 +135,10 @@ export const BusinessShiftReviewPage: FC<
   };
 
   const post = (termsRecorded = false) => {
+    if (needsApproval) {
+      setPostError(t('businessDashboard.needsApprovalHint'));
+      return;
+    }
     if (!acceptTerms) {
       setTermsError(t('businessShiftCreate.acceptTermsError'));
       return;
@@ -268,7 +277,11 @@ export const BusinessShiftReviewPage: FC<
               error={termsError}
               testID="business-shift-terms"
             />
-            {postingBlocked ? (
+            {needsApproval ? (
+              <Text style={[styles.actionError, { color: colors.text }]}>
+                {t('businessDashboard.needsApprovalHint')}
+              </Text>
+            ) : postingGate != null && !postingGate.allowed ? (
               <Text style={[styles.actionError, { color: colors.text }]}>
                 {t(
                   postingGate.required_workers === 1
@@ -288,9 +301,11 @@ export const BusinessShiftReviewPage: FC<
             ) : null}
             <PrimaryButton
               label={
-                estimates.data
-                  ? S.payAndPost(rupees(total))
-                  : t('businessShiftCreate.postShift')
+                needsApproval
+                  ? t('businessDashboard.needsApproval')
+                  : estimates.data
+                    ? S.payAndPost(rupees(total))
+                    : t('businessShiftCreate.postShift')
               }
               onPress={() => post()}
               disabled={busy || !estimates.data || postingBlocked}

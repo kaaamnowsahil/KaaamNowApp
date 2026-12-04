@@ -14,10 +14,12 @@ import {
 import { ROUTES } from '@/constants/routes';
 import { FormScreen } from '@/layout/FormScreen';
 import { ApiError } from '@/services/api/apiClient';
+import { meApi } from '@/services/api/meApi';
 import {
   loadWorkerSignupOptions,
   type SignupOption,
 } from '@/services/auth/signupCatalogApi';
+import { useApiQuery } from '@/shared/hooks/useApiQuery';
 import {
   payInvoice,
   PaymentNotCompletedError,
@@ -96,16 +98,23 @@ export const BusinessLiveWorkPostPage: FC<
   const [form, setForm] = useState<LiveWorkForm>(() =>
     repost ? repostForm(repost) : EMPTY_FORM,
   );
+  const profile = useApiQuery(() => meApi.profile(), []);
+  const needsApproval =
+    profile.data != null &&
+    profile.data.business?.verification_status !== 'verified';
   const postingGate = useLocalityPostingGate(form.latitude, form.longitude);
-  const postingBlocked = postingGate != null && !postingGate.allowed;
-  const postingNotice = postingBlocked
-    ? t(
-        postingGate.required_workers === 1
-          ? 'localityPosting.blockedOne'
-          : 'localityPosting.blockedMany',
-        { count: postingGate.required_workers, km: String(postingGate.radius_km) },
-      )
-    : '';
+  const postingBlocked =
+    needsApproval || (postingGate != null && !postingGate.allowed);
+  const postingNotice = needsApproval
+    ? t('businessDashboard.needsApprovalHint')
+    : postingGate != null && !postingGate.allowed
+      ? t(
+          postingGate.required_workers === 1
+            ? 'localityPosting.blockedOne'
+            : 'localityPosting.blockedMany',
+          { count: postingGate.required_workers, km: String(postingGate.radius_km) },
+        )
+      : '';
   const [durationHours, setDurationHours] = useState(() =>
     String((repost ? repostForm(repost) : EMPTY_FORM).durationMinutes / 60),
   );
@@ -325,7 +334,7 @@ export const BusinessLiveWorkPostPage: FC<
   };
 
   const postAndPay = async (termsRecorded = false): Promise<void> => {
-    if (!quote) return;
+    if (!quote || needsApproval) return;
     if (!acceptTerms) {
       setErrors({ terms: S.termsRequired });
       return;
@@ -402,7 +411,11 @@ export const BusinessLiveWorkPostPage: FC<
             />
             {postingNotice ? <LiveText tone="danger">{postingNotice}</LiveText> : null}
             <PrimaryButton
-              label={S.postAndPay(formatRupees(bookingTotal(quote)))}
+              label={
+                needsApproval
+                  ? t('businessDashboard.needsApproval')
+                  : S.postAndPay(formatRupees(bookingTotal(quote)))
+              }
               onPress={() => postAndPay()}
               disabled={busy || postingBlocked}
               testID="business-live-work-post"
@@ -452,7 +465,9 @@ export const BusinessLiveWorkPostPage: FC<
       testID="business-live-work-post-page"
       actions={
         <PrimaryButton
-          label={S.continue}
+          label={
+            needsApproval ? t('businessDashboard.needsApproval') : S.continue
+          }
           onPress={() => review()}
           disabled={busy || locating || postingBlocked}
           testID="business-live-work-review-price"

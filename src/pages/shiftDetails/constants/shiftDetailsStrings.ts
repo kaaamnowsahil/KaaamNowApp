@@ -76,6 +76,12 @@ export const SHIFT_DETAILS_STRINGS = {
   get CANT_APPLY_AGAIN() {
     return k('cantApplyAgain');
   },
+  get NEEDS_APPROVAL() {
+    return k('needsApproval');
+  },
+  get NEEDS_APPROVAL_HINT() {
+    return k('needsApprovalHint');
+  },
   againAction: (isLive: boolean) => k(isLive ? 'acceptAgain' : 'bookAgain'),
   activity: {
     get APPLIED() {

@@ -98,7 +98,7 @@ const RequestCard: FC<{
 export const WorkerLiveWorkPage: FC<
   AppScreenProps<typeof ROUTES.workerLiveWork>
 > = ({ navigation }) => {
-  const { data, error, offline, refresh } = useLivePolling<Feed>(
+  const { data, error, refresh } = useLivePolling<Feed>(
     useCallback(loadFeed, []),
     LIVE_POLL_MS,
   );
@@ -130,10 +130,9 @@ export const WorkerLiveWorkPage: FC<
       headerTag={S.workerTag}
       gap={14}
       busy={busy}
-      isLoading={!data && !error && !offline}
+      isLoading={!data && !error}
       testID="worker-live-work-page"
     >
-      {offline ? <LiveText tone="muted">{S.offline}</LiveText> : null}
       {error ? <LiveText tone="danger">{error}</LiveText> : null}
       {data?.active ? (
         <LiveCard>

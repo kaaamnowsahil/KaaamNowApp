@@ -66,6 +66,8 @@ export type WorkerShiftDetail = WorkerShiftCard & {
   has_time_conflict: boolean;
   can_reapply?: boolean;
   reapply_block_reason?: string | null;
+  /** Set when the worker isn't approved yet — Accept / Book stays off. */
+  accept_block_reason?: 'not_verified' | null;
 };
 
 export type MyShiftsTab =

@@ -47,6 +47,7 @@ export const WorkerAccountHoldBanner: FC = () => {
     : null;
   const limited = limitedUntil !== null && limitedUntil.getTime() > Date.now();
   const onHold = Boolean(worker.banned_at);
+  const holdReason = worker.hold_reason?.trim() ?? '';
   if (!onHold && !limited) return null;
 
   const accent = onHold ? colors.danger : colors.warning;
@@ -68,7 +69,7 @@ export const WorkerAccountHoldBanner: FC = () => {
       </Text>
       <Text style={[styles.body, { color: colors.textMuted }]}>
         {onHold
-          ? t('workerHome.accountHoldBody')
+          ? holdReason || t('workerHome.accountHoldBody')
           : t('workerHome.feedLimitedBody', {
               date: limitedUntil!.toLocaleDateString(i18n.language, {
                 day: 'numeric',
