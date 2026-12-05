@@ -70,7 +70,11 @@ export const EditProfilePage: FC<AppScreenProps<typeof ROUTES.editProfile>> = ({
         onLocate={f.locate}
         onManual={f.enterManually}
         locating={f.isLocating}
-        error={f.addressError || f.locateError || undefined}
+        error={f.addressError || undefined}
+        locateError={f.locateError || undefined}
+        onOpenSettings={
+          f.permissionDenied ? f.openSettings : undefined
+        }
       />
       <SelectSheetField
         multiple

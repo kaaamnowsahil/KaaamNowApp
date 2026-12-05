@@ -85,7 +85,11 @@ export const AddRolePage: FC<AppScreenProps<typeof ROUTES.addRole>> = ({
         onLocate={f.locate}
         onManual={f.enterManually}
         locating={f.isLocating}
-        error={f.errors.address || f.locateError || undefined}
+        error={f.errors.address || undefined}
+        locateError={f.locateError || undefined}
+        onOpenSettings={
+          f.permissionDenied ? f.openSettings : undefined
+        }
       />
       <SelectSheetField
         multiple

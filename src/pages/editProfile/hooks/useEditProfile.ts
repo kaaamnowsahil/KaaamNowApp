@@ -72,6 +72,7 @@ export const useEditProfile = (onSaved: () => void) => {
     setForm(current => withPickedAddress(current, picked));
     setCoords({ lat: picked.lat, lng: picked.lng });
   });
+  const { clearLocateError } = currentAddress;
 
   const parsed = editProfileSchema.safeParse(form);
   const placeIssue = pinPlaceIssue(form);
@@ -92,9 +93,14 @@ export const useEditProfile = (onSaved: () => void) => {
     addressError,
     canSave: parsed.success && !placeIssue && isDirty && !busy,
     setFullName: (v: string) => update('fullName', v),
-    setPart: (key: keyof AddressParts, value: string) =>
-      setForm(current => withAddressPart(current, key, value)),
-    enterManually: () => setCoords(null),
+    setPart: (key: keyof AddressParts, value: string) => {
+      clearLocateError();
+      setForm(current => withAddressPart(current, key, value));
+    },
+    enterManually: () => {
+      clearLocateError();
+      setCoords(null);
+    },
     toggleWorkType: (id: string) =>
       update(
         'workTypes',

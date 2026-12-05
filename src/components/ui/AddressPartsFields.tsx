@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FC } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import MapPinIcon from '@/assets/figma/map-pin.svg';
+import { FONTS } from '@/constants/fonts';
 import type { AddressParts } from '@/services/maps/addressParts';
 import { lookupPin } from '@/services/maps/pinLookup';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -15,10 +16,16 @@ type AddressPartsFieldsProps = {
   onLocate: () => void;
   onManual: () => void;
   locating: boolean;
+  /** PIN / place validation only — not GPS failures. */
   error?: string;
+  /** GPS failure message; shown under actions, must not paint PIN invalid. */
+  locateError?: string;
+  /** When location permission is denied, show Open Settings (no Alert / full-screen loop). */
+  onOpenSettings?: () => void;
   onBlurStreet?: () => void;
 };
 
+/** Same layout as web AddressDetailsFields: locate + manual actions, then PIN → street. */
 export const AddressPartsFields: FC<AddressPartsFieldsProps> = ({
   parts,
   onPart,
@@ -26,6 +33,8 @@ export const AddressPartsFields: FC<AddressPartsFieldsProps> = ({
   onManual,
   locating,
   error,
+  locateError,
+  onOpenSettings,
   onBlurStreet,
 }) => {
   const { t } = useTranslation();
@@ -73,7 +82,51 @@ export const AddressPartsFields: FC<AddressPartsFieldsProps> = ({
   const pinMessage = error || (lookupFailed ? t('addressFields.pinLookup') : '');
 
   return (
-    <>
+    <View style={styles.root}>
+      <View style={styles.actions}>
+        <Pressable
+          accessibilityRole="button"
+          disabled={locating}
+          hitSlop={8}
+          onPress={locating ? undefined : onLocate}
+        >
+          <Text
+            style={[
+              styles.locate,
+              { color: locating ? colors.textSubtle : colors.primary },
+            ]}
+          >
+            {locating
+              ? t('addressFields.locating')
+              : t('addressFields.useCurrent')}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onManual}
+          style={[styles.manual, { borderColor: colors.border }]}
+        >
+          <Text style={[styles.manualText, { color: colors.text }]}>
+            {t('addressFields.manual')}
+          </Text>
+        </Pressable>
+        {onOpenSettings ? (
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={onOpenSettings}
+          >
+            <Text style={[styles.locate, { color: colors.primary }]}>
+              {t('common.openSettings')}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {locateError ? (
+        <Text style={[styles.locateError, { color: colors.danger }]}>
+          {locateError}
+        </Text>
+      ) : null}
       <IconField
         label={t('addressFields.pin')}
         icon={MapPinIcon}
@@ -84,11 +137,6 @@ export const AddressPartsFields: FC<AddressPartsFieldsProps> = ({
         onBlur={onBlurStreet}
         error={pinMessage || undefined}
       />
-      <Pressable onPress={onManual} style={styles.manual}>
-        <Text style={[styles.manualText, { color: colors.primary }]}>
-          {t('addressFields.manual')}
-        </Text>
-      </Pressable>
       <IconField
         label={t('addressFields.state')}
         icon={MapPinIcon}
@@ -112,21 +160,36 @@ export const AddressPartsFields: FC<AddressPartsFieldsProps> = ({
       <IconField
         label={t('addressFields.street')}
         icon={MapPinIcon}
-        placeholder={t('addressFields.streetPlaceholder')}
+        placeholder={
+          locating
+            ? t('addressFields.locating')
+            : t('addressFields.streetPlaceholder')
+        }
         value={parts.street}
         onChangeText={value => onPart('street', value)}
         autoComplete="street-address"
         textContentType="fullStreetAddress"
-        action={{
-          label: locating ? t('addressFields.locating') : t('addressFields.useCurrent'),
-          onPress: locating ? undefined : onLocate,
-        }}
       />
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  manual: { alignSelf: 'flex-start', marginTop: -8 },
-  manualText: { fontSize: 14, fontWeight: '600' },
+  root: { width: '100%', gap: 12 },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+  },
+  locate: { fontFamily: FONTS.semiBold, fontSize: 12, lineHeight: 18 },
+  manual: {
+    minHeight: 36,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  manualText: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18 },
+  locateError: { fontFamily: FONTS.regular, fontSize: 12, lineHeight: 17 },
 });

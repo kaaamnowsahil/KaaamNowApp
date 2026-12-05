@@ -128,8 +128,13 @@ export const VerifyPhonePage: FC<
           body={t('auth.otherDeviceBody')}
           confirmLabel={t('auth.otherDeviceConfirm')}
           cancelLabel={t('auth.otherDeviceKeep')}
-          onCancel={keepOtherDevice}
+          busy={busy}
+          onCancel={() => {
+            if (busy) return;
+            keepOtherDevice();
+          }}
           onConfirm={() => {
+            if (busy) return;
             void replaceOtherDevice();
           }}
         />

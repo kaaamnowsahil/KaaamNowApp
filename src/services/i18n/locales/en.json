@@ -15,7 +15,8 @@
     "viewMore": "View more ({{count}})",
     "viewLess": "View less",
     "view": "View",
-    "okay": "Okay"
+    "okay": "Okay",
+    "openSettings": "Open Settings"
   },
   "addressFields": {
     "manual": "Enter manually",
@@ -92,6 +93,12 @@
     "hidePassword": "Hide password",
     "newPasswordPlaceholder": "Create a password",
     "confirmPasswordPlaceholder": "Re-enter your password",
+    "selfieLabel": "Your selfie",
+    "selfieTake": "Take selfie",
+    "selfieRetake": "Retake selfie",
+    "selfieHint": "Clear photo of your face, so the other side knows who is coming.",
+    "selfieRequired": "Please take a selfie to continue.",
+    "selfieCameraError": "Could not open the camera. Allow camera access and try again.",
     "otpDelivery": {
       "sms": "The code comes by SMS.",
       "smsFrom": "Look for an SMS from {{sender}}.",

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { PickedImage } from '@/services/api/meApi';
 import {
   type GeoPoint,
   useOnboardingStore,
@@ -19,6 +20,7 @@ import {
   withPickedAddress,
   type AddressParts,
 } from '@/services/maps/addressParts';
+import { takeSelfie } from '@/services/media/pickImage';
 import { pinPlaceIssue } from '@/services/maps/pinLookup';
 import { toE164India, toLocalDigits } from '@/utils/phone';
 import { fieldErrors } from '@/utils/validation';
@@ -51,6 +53,8 @@ export const useBusinessSignup = (
   const setBusiness = useOnboardingStore(s => s.setBusiness);
   const [form, setForm] = useState<SignupForm>(EMPTY);
   const [location, setLocation] = useState<GeoPoint | undefined>();
+  const [selfie, setSelfie] = useState<PickedImage | null>(null);
+  const [selfieError, setSelfieError] = useState('');
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Partial<Record<keyof BusinessSignupForm, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -108,11 +112,25 @@ export const useBusinessSignup = (
     setForm(current => withPickedAddress(current, picked));
     setLocation({ lat: picked.lat, lng: picked.lng });
   });
+  const { clearLocateError } = currentAddress;
+
+  const captureSelfie = async () => {
+    setSelfieError('');
+    try {
+      const image = await takeSelfie();
+      if (image) setSelfie(image);
+    } catch {
+      setSelfieError(t('auth.selfieCameraError'));
+    }
+  };
 
   const submit = async () => {
     setSubmitted(true);
     const parsed = parsedForm;
-    if (!parsed.success || busy || pinPlaceIssue(form)) {
+    if (!selfie) {
+      setSelfieError(t('auth.selfieRequired'));
+    }
+    if (!parsed.success || !selfie || busy || pinPlaceIssue(form)) {
       return;
     }
     const phone = toE164India(parsed.data.phone) as string;
@@ -142,6 +160,7 @@ export const useBusinessSignup = (
       location,
       businessTypes: parsed.data.businessTypes,
       password: parsed.data.password,
+      selfie,
     });
     setBusy(false);
     onDone(phone, sent);
@@ -151,6 +170,9 @@ export const useBusinessSignup = (
     form,
     errors,
     busy,
+    selfie,
+    selfieError: submitted && !selfie ? t('auth.selfieRequired') : selfieError,
+    captureSelfie,
     canSubmit: catalogReady && businessTypeOptions.length > 0,
     touch: (key: keyof BusinessSignupForm) =>
       setTouched(prev => ({ ...prev, [key]: true })),
@@ -162,9 +184,14 @@ export const useBusinessSignup = (
     setEmail: (v: string) => update('email', v.trim()),
     setPassword: (v: string) => update('password', v),
     setConfirmPassword: (v: string) => update('confirmPassword', v),
-    setPart: (key: keyof AddressParts, value: string) =>
-      setForm(current => withAddressPart(current, key, value)),
-    enterManually: () => setLocation(undefined),
+    setPart: (key: keyof AddressParts, value: string) => {
+      clearLocateError();
+      setForm(current => withAddressPart(current, key, value));
+    },
+    enterManually: () => {
+      clearLocateError();
+      setLocation(undefined);
+    },
     toggleBusinessType: (id: string) => {
       setTouched(prev => ({ ...prev, businessTypes: true }));
       if (form.businessTypes.includes(id)) {

@@ -2,11 +2,14 @@ import { PermissionsAndroid, Platform } from 'react-native';
 
 const mockGetCurrentPosition = jest.fn();
 const mockSetConfiguration = jest.fn();
+const mockRequestAuthorization = jest.fn();
 jest.mock('@react-native-community/geolocation', () => ({
   __esModule: true,
   default: {
     getCurrentPosition: (...args: unknown[]) => mockGetCurrentPosition(...args),
     setRNConfiguration: (...args: unknown[]) => mockSetConfiguration(...args),
+    requestAuthorization: (...args: unknown[]) =>
+      mockRequestAuthorization(...args),
   },
 }));
 
@@ -38,6 +41,7 @@ describe('getDevicePosition (Android)', () => {
   it('uses the fused (Play Services) provider', () => {
     expect(mockSetConfiguration).toHaveBeenCalledWith({
       skipPermissionRequests: false,
+      authorizationLevel: 'whenInUse',
       locationProvider: 'playServices',
     });
   });

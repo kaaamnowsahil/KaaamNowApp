@@ -6,6 +6,7 @@ import CalendarIcon from '@/assets/icons/calendar.svg';
 import MailIcon from '@/assets/icons/mail.svg';
 import PhoneIcon from '@/assets/figma/phone.svg';
 import UserIcon from '@/assets/figma/user.svg';
+import { SignupSelfieField } from '@/components/signup/SignupSelfieField';
 import {
   SelectSheetField,
   BodyNote,
@@ -61,6 +62,17 @@ export const WorkerSignupPage: FC<
       }
     >
       <ScreenIntro subtitle={t('workerSignup.subtitle')} />
+      <SignupSelfieField
+        uri={f.selfie?.uri}
+        label={t('auth.selfieLabel')}
+        actionLabel={
+          f.selfie ? t('auth.selfieRetake') : t('auth.selfieTake')
+        }
+        hint={t('auth.selfieHint')}
+        error={f.selfieError || undefined}
+        onPress={f.captureSelfie}
+        testID="worker-selfie"
+      />
       <IconField
         label={t('workerSignup.nameLabel')}
         icon={UserIcon}
@@ -145,7 +157,11 @@ export const WorkerSignupPage: FC<
         onManual={f.enterManually}
         locating={f.isLocating}
         onBlurStreet={() => f.touch('address')}
-        error={f.errors.address || f.locateError || undefined}
+        error={f.errors.address || undefined}
+        locateError={f.locateError || undefined}
+        onOpenSettings={
+          f.permissionDenied ? f.openSettings : undefined
+        }
       />
       <SelectSheetField
         multiple

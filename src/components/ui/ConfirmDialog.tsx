@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { FONTS } from '@/constants/fonts';
@@ -11,6 +12,8 @@ type Props = {
   body: string;
   confirmLabel: string;
   cancelLabel: string;
+  /** Same as web ConfirmDialog busy — spinner + Please wait on confirm. */
+  busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -21,15 +24,24 @@ export const ConfirmDialog: FC<Props> = ({
   body,
   confirmLabel,
   cancelLabel,
+  busy = false,
   onConfirm,
   onCancel,
 }) => {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <Modal animationType="fade" onRequestClose={onCancel} statusBarTranslucent transparent visible>
+    <Modal
+      animationType="fade"
+      onRequestClose={busy ? undefined : onCancel}
+      statusBarTranslucent
+      transparent
+      visible
+    >
       <Pressable
         accessibilityRole="button"
-        onPress={onCancel}
+        disabled={busy}
+        onPress={busy ? undefined : onCancel}
         style={[styles.backdrop, { backgroundColor: colors.backdrop }]}
       >
         <Pressable
@@ -38,8 +50,17 @@ export const ConfirmDialog: FC<Props> = ({
         >
           <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
           <Text style={[styles.body, { color: colors.textMuted }]}>{body}</Text>
-          <PrimaryButton label={confirmLabel} onPress={onConfirm} />
-          <SecondaryButton label={cancelLabel} onPress={onCancel} />
+          <PrimaryButton
+            label={busy ? t('auth.working') : confirmLabel}
+            loading={busy}
+            disabled={busy}
+            onPress={onConfirm}
+          />
+          <SecondaryButton
+            label={cancelLabel}
+            disabled={busy}
+            onPress={onCancel}
+          />
         </Pressable>
       </Pressable>
     </Modal>

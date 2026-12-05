@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import type { PickedImage } from '@/services/api/meApi';
+
 export type UserRole = 'worker' | 'business';
 
 export type GeoPoint = { lat: number; lng: number };
@@ -18,6 +20,8 @@ export type WorkerSignup = {
   workTypes: string[];
   /** Kept in memory only until server-side registration completes. */
   password: string;
+  /** Front-camera selfie; uploaded after OTP verifies. */
+  selfie: PickedImage;
 };
 
 export type BusinessSignup = {
@@ -34,6 +38,8 @@ export type BusinessSignup = {
   businessTypes: string[];
   /** Kept in memory only until server-side registration completes. */
   password?: string;
+  /** Front-camera selfie of the contact; uploaded after OTP verifies. */
+  selfie: PickedImage;
 };
 
 type OnboardingState = {

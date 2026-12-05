@@ -9,6 +9,7 @@ import {
   type OtpSendResponse,
 } from '@/services/auth/authApi';
 import { useAuthStore } from '@/services/auth/useAuthStore';
+import { meApi } from '@/services/api/meApi';
 import { usePreferencesStore } from '@/services/config/usePreferencesStore';
 import { tr } from '@/services/i18n/tr';
 import {
@@ -109,11 +110,16 @@ export const useVerifyPhone = (
     response: Awaited<ReturnType<typeof completeSignup>>,
   ) => {
     if (!signupRole) return;
+    const selfie =
+      signupRole === 'worker' ? worker?.selfie : business?.selfie;
     await signIn({
       phone,
       role: responseRole(response.me.active_role, response.me.roles, signupRole),
       tokens: response.tokens,
     });
+    if (selfie) {
+      await meApi.uploadSelfie(selfie).catch(() => undefined);
+    }
     clearSignup();
   };
 

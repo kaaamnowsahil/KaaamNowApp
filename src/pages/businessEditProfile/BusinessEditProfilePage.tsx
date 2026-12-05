@@ -67,7 +67,11 @@ export const BusinessEditProfilePage: FC<
                 onLocate={form.locate}
                 onManual={form.enterManually}
                 locating={form.isLocating}
-                error={form.addressError || form.errors.address || form.locateError || undefined}
+                error={form.addressError || form.errors.address || undefined}
+                locateError={form.locateError || undefined}
+                onOpenSettings={
+                    form.permissionDenied ? form.openSettings : undefined
+                }
             />
             <SelectSheetField
                 multiple

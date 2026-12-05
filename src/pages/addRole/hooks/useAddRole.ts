@@ -111,6 +111,7 @@ export const useAddRole = (role: UserRole, onDone: () => void) => {
     setForm(current => withPickedAddress(current, picked));
     setLocation({ lat: picked.lat, lng: picked.lng });
   });
+  const { clearLocateError } = currentAddress;
 
   const errors = submitted ? validate(role, form) : {};
   if (submitted) {
@@ -149,9 +150,14 @@ export const useAddRole = (role: UserRole, onDone: () => void) => {
     setName: (v: string) => update('name', v),
     setAge: (v: string) => update('age', v.replace(/\D/g, '').slice(0, 2)),
     setBusinessName: (v: string) => update('businessName', v),
-    setPart: (key: keyof AddressParts, value: string) =>
-      setForm(current => withAddressPart(current, key, value)),
-    enterManually: () => setLocation(undefined),
+    setPart: (key: keyof AddressParts, value: string) => {
+      clearLocateError();
+      setForm(current => withAddressPart(current, key, value));
+    },
+    enterManually: () => {
+      clearLocateError();
+      setLocation(undefined);
+    },
     toggleType: (id: string) =>
       update(
         'types',

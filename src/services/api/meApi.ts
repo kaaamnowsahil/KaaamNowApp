@@ -130,6 +130,18 @@ export const meApi = {
       body: form,
     });
   },
+  /** Personal selfie after signup (same endpoint as web). */
+  uploadSelfie: (image: PickedImage) => {
+    const form = new FormData();
+    form.append('file', {
+      uri: image.uri,
+      type: image.type,
+      name: image.fileName || 'selfie.jpg',
+    } as never);
+    return apiRequest<MyProfileResponse>('POST', '/me/selfie', {
+      body: form,
+    });
+  },
   workCategories: async () =>
     toOptions(await apiRequest<LookupItem[]>('GET', '/work-categories')),
   businessTypes: async () =>

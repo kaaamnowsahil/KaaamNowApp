@@ -184,11 +184,14 @@ export const WelcomePage: FC<AuthScreenProps<typeof ROUTES.welcome>> = ({
           body={t('auth.otherDeviceBody')}
           confirmLabel={t('auth.otherDeviceConfirm')}
           cancelLabel={t('auth.otherDeviceKeep')}
+          busy={busy}
           onCancel={() => {
+            if (busy) return;
             setOtherDevice(null);
             setError(t('auth.otherDeviceKept'));
           }}
           onConfirm={() => {
+            if (busy) return;
             const ticket = otherDevice;
             setBusy(true);
             void confirmOtherDevice(ticket)

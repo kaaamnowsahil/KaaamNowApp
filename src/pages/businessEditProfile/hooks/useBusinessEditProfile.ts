@@ -71,6 +71,7 @@ export const useBusinessEditProfile = (onSaved: () => void) => {
         setForm(current => withPickedAddress(current, picked));
         setCoords({ lat: picked.lat, lng: picked.lng });
     });
+    const { clearLocateError } = currentAddress;
     const parsed = schema.safeParse(form);
     const placeIssue = pinPlaceIssue(form);
     const addressError = placeIssue
@@ -90,9 +91,14 @@ export const useBusinessEditProfile = (onSaved: () => void) => {
         addressError,
         canSave: parsed.success && !placeIssue && isDirty && !busy,
         setBusinessName: (value: string) => update('businessName', value),
-        setPart: (key: keyof AddressParts, value: string) =>
-            setForm(current => withAddressPart(current, key, value)),
-        enterManually: () => setCoords(null),
+        setPart: (key: keyof AddressParts, value: string) => {
+            clearLocateError();
+            setForm(current => withAddressPart(current, key, value));
+        },
+        enterManually: () => {
+            clearLocateError();
+            setCoords(null);
+        },
         toggleBusinessType: (id: string) =>
             update(
                 'businessTypes',

@@ -78,6 +78,7 @@ export const Loader: FC<{ label?: string }> = ({ label = LOADING }) => {
     <Animated.View
       accessibilityRole="progressbar"
       accessibilityLabel={label}
+      pointerEvents="auto"
       style={[
         styles.root,
         { backgroundColor: `${colors.background}D1`, opacity: fade },
